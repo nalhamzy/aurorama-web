@@ -4,7 +4,7 @@ import { headline, reasons, seasonText } from './words.mjs';
 
 const fmtKp = (k) => (k <= 0 ? '0' : String(Math.ceil(k * 2) / 2).replace('.5', '½'));
 
-export function cityPage({ c, n, all, rays, now, trips, results }) {
+export function cityPage({ c, n, all, rays, now, trips, results, guides = [] }) {
   const t = n.tonight, v = VERDICT[t.verdict];
   const Lights = c.north ? 'Northern lights' : 'Southern lights';
   const date = dayName(now, c.tz);
@@ -109,6 +109,7 @@ ${adSlot('city-mid')}
 </section>
 
 ${tripBlock}
+${guides.length ? `<section class="wrap section"><h2 class="h3">Guides for ${esc(c.name)}</h2><ul class="chips">${guides.map((g) => `<li><a href="${href(g.path)}">${esc(g.nav)}</a></li>`).join('')}</ul></section>` : ''}
 
 <section class="wrap section faq">
   <h2>Questions people ask about ${esc(c.name)}</h2>

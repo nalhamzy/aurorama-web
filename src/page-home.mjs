@@ -20,7 +20,7 @@ export function kpChart(space, now) {
   <figcaption class="small muted">Planetary Kp index in 3-hour slots (UTC), NOAA SWPC. Solid = measured, lighter = forecast. Peak ahead: <b>Kp ${peak.kp.toFixed(1)}</b>${peak.kp >= 5 ? ` (${STORM_DAYS.find((x) => x.kp === Math.min(9, Math.round(peak.kp)))?.g ?? 'G1'} storm)` : ''}.</figcaption></figure>`;
 }
 
-export function homePage({ cities, results, space, rays, now, trips }) {
+export function homePage({ cities, results, space, rays, now, trips, guides = [] }) {
   const north = cities.filter((c) => c.north);
   const ranked = north.map((c) => ({ c, t: results.get(c.slug)?.tonight })).filter((x) => x.t)
     .sort((a, b) => (b.t.best?.chance ?? 0) - (a.t.best?.chance ?? 0));
@@ -93,6 +93,11 @@ ${adSlot('home-mid')}
   <h2>Aurora trips: guides, tours and when to go</h2>
   <div class="trip-cards">${trips.map((g) => `<a class="trip-card" href="${href(`/trips/${g.slug}/`)}"><b>${esc(g.short)}</b><span class="muted small">${esc(g.card)}</span></a>`).join('')}</div>
 </div></section>
+
+${guides.length ? `<section class="wrap section">
+  <div class="sec-head"><h2>Aurora guides</h2><a href="${href('/guides/')}">All guides →</a></div>
+  <ul class="trip-grid">${guides.slice(0, 6).map((g) => `<li><a class="trip-tile" href="${href(g.path)}"><b>${esc(g.nav)}</b><span class="muted">${esc(g.dek)}</span></a></li>`).join('')}</ul>
+</section>` : ''}
 
 <section class="wrap section split">
   <div><h2>Camera settings for tonight</h2><p class="muted">Phone or camera, faint glow or dancing curtains: get ISO, shutter and focus for your exact kit.</p><a class="btn" href="${href('/camera-settings/')}">Open the camera calculator</a></div>

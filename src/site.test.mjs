@@ -31,3 +31,17 @@ test('city list: 164 pages, unique slugs, sane numbers', () => {
     assert.ok(kpOdds(c.kpNeeded).text.length > 20, c.name);
   }
 });
+
+test('UK cities are in the United Kingdom and keep their URLs', () => {
+  const london = loadCities().find((c) => c.name === 'London');
+  assert.equal(london.country, 'United Kingdom');
+  assert.equal(london.path, '/northern-lights/london-uk/');
+  assert.equal(loadCities().filter((c) => c.country === 'United States' && !c.region).length, 0);
+});
+
+test('guides load and meet the title / description limits', async () => {
+  const { loadGuides } = await import('./page-guides.mjs');
+  const guides = await loadGuides();
+  assert.ok(guides.length >= 3);
+  for (const g of guides) assert.ok(g.title.length <= 60 && g.description.length <= 155, g.slug);
+});

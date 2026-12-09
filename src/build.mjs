@@ -9,6 +9,8 @@ import { homePage, indexPage } from './page-home.mjs';
 import { kpPage, cameraPage, checkPage, appPage, aboutPage, privacyPage, notFoundPage } from './page-tools.mjs';
 import { tripsIndexPage, tripPage, TRIP_CONTENT } from './page-trips.mjs';
 import { TRIPS } from './trips.mjs';
+import { loadGuides, guidePage, guidesIndexPage, guidesFor } from './page-guides.mjs';
+import { INDEXNOW_KEY } from './config.mjs';
 
 const root = new URL('../', import.meta.url);
 const out = new URL('dist/', root);
@@ -30,20 +32,21 @@ const v = createHash('sha1').update(readFileSync(new URL('assets/css/site.css', 
 setAssetVersion(v);
 
 const urls = [];
-const write = (path, html, { sitemap = true, priority = 0.5, freq = 'hourly' } = {}) => {
+const write = (path, html, { sitemap = true, priority = 0.5, freq = 'hourly', lastmod = null } = {}) => {
   const file = path.endsWith('/') ? `${path}index.html` : path;
   const dest = new URL(`.${file}`, out);
   mkdirSync(new URL('./', dest), { recursive: true });
   writeFileSync(dest, html);
-  if (sitemap) urls.push({ loc: abs(path), priority, freq });
+  if (sitemap) urls.push({ loc: abs(path), priority, freq, lastmod });
 };
 
 const trips = TRIPS.filter((g) => TRIP_CONTENT[g.slug]);
-write('/', homePage({ cities, results, space, rays, now, trips }), { priority: 1 });
+const guides = await loadGuides();
+write('/', homePage({ cities, results, space, rays, now, trips, guides }), { priority: 1 });
 write('/northern-lights/', indexPage({ cities, results, now, north: true }), { priority: 0.8 });
 write('/southern-lights/', indexPage({ cities, results, now, north: false }), { priority: 0.6 });
 for (const c of cities) {
-  write(c.path, cityPage({ c, n: results.get(c.slug), all: cities, rays: c.north ? rays : raysSouth, now, trips, results }), { priority: c.kpNeeded < 6 ? 0.7 : 0.5 });
+  write(c.path, cityPage({ c, n: results.get(c.slug), all: cities, rays: c.north ? rays : raysSouth, now, trips, results, guides: guidesFor(c, guides) }), { priority: c.kpNeeded < 6 ? 0.7 : 0.5 });
 }
 write('/kp-index/', kpPage({ cities, results, space, now }), { priority: 0.7, freq: 'daily' });
 write('/camera-settings/', cameraPage({ now }), { priority: 0.7, freq: 'monthly' });
@@ -54,6 +57,9 @@ write('/privacy/', privacyPage({ now }), { priority: 0.1, freq: 'yearly' });
 write('/404.html', notFoundPage({ now }), { sitemap: false });
 write('/trips/', tripsIndexPage({ trips, results, now }), { priority: 0.8, freq: 'weekly' });
 for (const g of trips) write(`/trips/${g.slug}/`, tripPage({ g, cities, results, now }), { priority: 0.8, freq: 'daily' });
+const ctx = { cities, results, space, rays, raysSouth, now };
+write('/guides/', guidesIndexPage({ guides, now }), { priority: 0.8, freq: 'daily' });
+for (const g of guides) write(g.path, guidePage({ g, guides, ctx }), { priority: 0.8, freq: g.live ? 'hourly' : 'weekly', lastmod: g.live ? null : `${g.updated}T08:00:00.000Z` });
 
 // Data for the in-browser spot check and for anyone curious.
 const kpSlots = (space.kp?.slots ?? []).map((s) => [s.time, s.kp, s.predicted ? 1 : 0]);
@@ -69,9 +75,12 @@ writeFileSync(new URL('data/tonight.json', out), JSON.stringify({
 }));
 
 const day = new Date(now).toISOString();
-writeFileSync(new URL('sitemap.xml', out), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${u.loc}</loc><lastmod>${day}</lastmod><changefreq>${u.freq}</changefreq><priority>${u.priority}</priority></url>`).join('\n')}\n</urlset>\n`);
+writeFileSync(new URL('sitemap.xml', out), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${u.loc}</loc><lastmod>${u.lastmod ?? day}</lastmod><changefreq>${u.freq}</changefreq><priority>${u.priority}</priority></url>`).join('\n')}\n</urlset>\n`);
 writeFileSync(new URL('robots.txt', out), `User-agent: *\nAllow: /\nSitemap: ${abs('/sitemap.xml')}\n`);
 writeFileSync(new URL('.nojekyll', out), '');
+// IndexNow: Bing, Yandex and others fetch this file to check that pings for this host are ours.
+writeFileSync(new URL(`${INDEXNOW_KEY}.txt`, out), INDEXNOW_KEY);
+writeFileSync(new URL('data/guides.json', out), JSON.stringify(guides.map((g) => ({ slug: g.slug, path: g.path, published: g.published, updated: g.updated }))));
 if (process.env.CNAME) writeFileSync(new URL('CNAME', out), `${process.env.CNAME}\n`);
 
 // Refuse to deploy a page with template holes in it.

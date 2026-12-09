@@ -1,4 +1,7 @@
 // Everything an owner may need to change without touching templates.
+// IndexNow key (public by design: it is served at /<key>.txt). tools/indexnow.mjs pings with it after a deploy.
+export const INDEXNOW_KEY = 'a7f3c91e5b2d4e08b6c1f9a2d37e5b40';
+
 export const SITE = {
   // Set to the real domain once bought. Every canonical URL, the sitemap and Open Graph tags use it.
   url: process.env.SITE_URL || 'https://aurorama-web.onrender.com',
