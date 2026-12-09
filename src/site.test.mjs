@@ -1,0 +1,33 @@
+// Offline checks (no network): the model copy, the city list and the Kp guidance it produces.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { geomagneticLatitude } from './model.mjs';
+import { loadCities, kpOdds, kpNeededFor } from './geo.mjs';
+
+const need = (lat, lon) => kpNeededFor(Math.abs(geomagneticLatitude(lat, lon)));
+
+test('magnetic latitude is the IGRF apex latitude, not the old dipole', () => {
+  assert.ok(Math.abs(geomagneticLatitude(51.51, -0.13) - 47.7) < 0.5); // London
+  assert.ok(Math.abs(geomagneticLatitude(69.65, 18.96) - 67.2) < 0.5); // Tromso
+  assert.ok(Math.abs(geomagneticLatitude(-42.88, 147.33) + 53.6) < 0.5); // Hobart
+});
+
+test('Kp needed matches common guidance', () => {
+  const inRange = (v, lo, hi, name) => assert.ok(v >= lo && v <= hi, `${name}: ${v.toFixed(2)}`);
+  inRange(need(51.51, -0.13), 7, 9, 'London');
+  inRange(need(55.95, -3.19), 4.5, 6, 'Edinburgh');
+  inRange(need(44.98, -93.27), 3.5, 5.5, 'Minneapolis');
+  inRange(need(40.71, -74.01), 7, 8.5, 'New York');
+  assert.ok(need(69.65, 18.96) < 0, 'Tromso is under the oval');
+});
+
+test('city list: 164 pages, unique slugs, sane numbers', () => {
+  const cities = loadCities();
+  assert.equal(cities.length, 164);
+  assert.equal(new Set(cities.map((c) => c.slug)).size, cities.length);
+  for (const c of cities) {
+    assert.ok(Number.isFinite(c.magLat) && Number.isFinite(c.kpNeeded), c.name);
+    assert.equal(c.darkByMonth.length, 12, c.name);
+    assert.ok(kpOdds(c.kpNeeded).text.length > 20, c.name);
+  }
+});

@@ -1,0 +1,7 @@
+{
+  "name": "aurorama-web",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node src/build.mjs", "test": "node --test" },
+  "engines": { "node": ">=20" }
+}

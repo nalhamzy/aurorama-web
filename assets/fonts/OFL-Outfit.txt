@@ -1,0 +1,15 @@
+Outfit (variable font: Outfit-Variable.ttf)
+Designer: David Jonathan Ross
+Source: https://fonts.google.com/specimen/Outfit
+License: SIL Open Font License, Version 1.1
+
+This font is licensed under the SIL Open Font License, Version 1.1.
+The full license text is available at https://openfontlicense.org and is
+bundled verbatim with the upstream repository at
+https://github.com/google/fonts/blob/main/ofl/outfit/OFL.txt
+
+Summary (not a substitute for the full license): you may use, study, copy,
+modify, embed, and redistribute this font, including in a commercial app,
+provided the font itself is not sold on its own and any modified versions
+are renamed. AdShot bundles the unmodified variable-font file under the
+family name "Outfit".

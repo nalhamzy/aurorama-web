@@ -1,0 +1,132 @@
+// Fetch NOAA SWPC space weather + MET Norway cloud cover, then work out each city's night
+// with the app's own model (model.mjs), so the site and the app agree.
+import {
+  OvationGrid, KpSeries, LiveSpace, parseKpNowAt, parseSpeed, parseRtswSpeed, parseRtswBz,
+  cloudFromRelay, computeTonight, ovationChance, OV_COLS, OV_ROWS,
+} from './model.mjs';
+import { tzOffsetMin } from './geo.mjs';
+
+const MIN = 60e3, HOUR = 3600e3;
+export const URLS = {
+  ovation: 'https://services.swpc.noaa.gov/json/ovation_aurora_latest.json',
+  kpNow: 'https://services.swpc.noaa.gov/json/planetary_k_index_1m.json',
+  kpForecast: 'https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json',
+  mag: 'https://services.swpc.noaa.gov/json/rtsw/rtsw_mag_1m.json',
+  speed: 'https://services.swpc.noaa.gov/products/summary/solar-wind-speed.json',
+  wind: 'https://services.swpc.noaa.gov/json/rtsw/rtsw_wind_1m.json',
+  met: 'https://api.met.no/weatherapi/locationforecast/2.0/compact',
+};
+// MET Norway asks every client to identify itself.
+const UA = process.env.MET_USER_AGENT || 'aurorama-web/1.0 https://github.com/nalhamzy/aurorama-web';
+
+async function text(url, headers = {}) {
+  for (let a = 0; a < 3; a++) {
+    try {
+      const res = await fetch(url, { headers: { Accept: 'application/json', 'User-Agent': UA, ...headers }, signal: AbortSignal.timeout(30000) });
+      if (res.status === 429 || res.status >= 500) throw new Error(`http ${res.status}`);
+      if (!res.ok) throw new Error(`http ${res.status} ${url}`);
+      return await res.text();
+    } catch (e) {
+      if (a === 2) throw e;
+      await new Promise((r) => setTimeout(r, 1500 * (a + 1)));
+    }
+  }
+}
+
+export async function loadSpace(now) {
+  const got = {};
+  const one = async (k, fn) => { try { got[k] = await fn(); } catch (e) { console.warn(`! ${k}: ${e.message}`); got[k] = null; } };
+  await Promise.all([
+    one('ovation', async () => OvationGrid.parse(await text(URLS.ovation))),
+    one('kp', async () => KpSeries.parseForecast(await text(URLS.kpForecast))),
+    one('kpNow', async () => parseKpNowAt(await text(URLS.kpNow))),
+    one('bz', async () => parseRtswBz(await text(URLS.mag), now)),
+    one('speed', async () => {
+      let v = null;
+      try { v = parseSpeed(await text(URLS.speed)); } catch { /* fall back */ }
+      return v ?? parseRtswSpeed(await text(URLS.wind));
+    }),
+  ]);
+  if (!got.kp && !got.ovation) throw new Error('no NOAA data at all: refusing to publish a forecast');
+  const ovation = got.ovation && now - got.ovation.observed <= 3 * HOUR ? got.ovation : null;
+  const live = new LiveSpace({ kpNow: got.kpNow?.kp ?? null, kpAt: got.kpNow?.at ?? null, speed: got.speed ?? null, bz: got.bz ?? [] });
+  return { ovation, kp: got.kp, live };
+}
+
+// Same reduction as server/worker.mjs compact(): hourly cloud % for the next 48 hours.
+function compact(met, now) {
+  const points = [];
+  for (const row of met?.properties?.timeseries ?? []) {
+    const c = row?.data?.instant?.details?.cloud_area_fraction;
+    const t = Date.parse(row?.time);
+    if (Number.isFinite(t) && typeof c === 'number' && t >= now - HOUR && t <= now + 72 * HOUR) points.push([t / 1000, Math.round(c)]);
+  }
+  return { updated: met?.properties?.meta?.updated_at ?? null, points: points.sort((a, b) => a[0] - b[0]) };
+}
+
+export async function loadClouds(cities, now) {
+  const out = new Map();
+  let i = 0, fails = 0;
+  const worker = async () => {
+    while (i < cities.length) {
+      const c = cities[i++];
+      try {
+        const lat = Math.round(c.lat * 100) / 100, lon = Math.round(c.lon * 100) / 100; // MET wants at most 4 decimals
+        const body = JSON.parse(await text(`${URLS.met}?lat=${lat}&lon=${lon}`));
+        out.set(c.slug, cloudFromRelay(compact(body, now)));
+      } catch (e) { fails++; out.set(c.slug, null); }
+      await new Promise((r) => setTimeout(r, 120)); // well under MET's 20 requests a second
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  if (fails) console.warn(`! cloud: ${fails} of ${cities.length} cities failed`);
+  return out;
+}
+
+/** Local noon of the day `days` after the spot's current day: a `now` that makes computeTonight look at that night. */
+function noonPlus(now, tz, days) {
+  const off = tzOffsetMin(tz, now) * MIN;
+  const localMidnight = Math.floor((now + off) / (24 * HOUR)) * 24 * HOUR - off;
+  return localMidnight + (days * 24 + 12) * HOUR;
+}
+
+export function nightsFor(c, space, cloud, now) {
+  const tonight = computeTonight({ lat: c.lat, lon: c.lon, now, space, cloud, light: 'suburb', tzOffsetMin: tzOffsetMin(c.tz, now) });
+  const darkSite = computeTonight({ lat: c.lat, lon: c.lon, now, space, cloud, light: 'dark', tzOffsetMin: tzOffsetMin(c.tz, now) });
+  const later = [1, 2].map((d) => {
+    const at = noonPlus(now, c.tz, d);
+    // Storm trust is about the live reading; it should not leak into nights that far ahead.
+    const calm = { ...space, live: new LiveSpace() };
+    return computeTonight({ lat: c.lat, lon: c.lon, now: at, space: calm, cloud, light: 'suburb', tzOffsetMin: tzOffsetMin(c.tz, at) });
+  });
+  return { tonight, darkSite, later };
+}
+
+/** OVATION grid, northern or southern half, reduced to a ray per 2 degrees of longitude for the map. */
+export function ovationRays(grid, north = true) {
+  if (!grid) return [];
+  const rays = [];
+  for (let lon = 0; lon < 360; lon += 2) {
+    let lo = null, hi = null, max = 0;
+    for (let lat = 35; lat <= 89; lat++) {
+      const L = north ? lat : -lat;
+      const p = Math.max(grid._at(lon, L), grid._at(lon + 1, L));
+      if (p >= 4) { if (lo === null) lo = lat; hi = lat; if (p > max) max = p; }
+    }
+    if (lo !== null) rays.push({ lon: lon + 1, lo, hi, max });
+  }
+  return rays;
+}
+
+/** Sparse OVATION for the in-browser spot check: "lon,lat,p" for every cell >= 1. */
+export function ovationSparse(grid) {
+  if (!grid) return null;
+  const cells = [];
+  for (let lon = 0; lon < OV_COLS; lon++) for (let lat = -90; lat <= 90; lat++) {
+    const p = grid._at(lon, lat);
+    if (p >= 1) cells.push(`${lon},${lat},${p}`);
+  }
+  return { observed: grid.observed, forecast: grid.forecast, cells: cells.join(';') };
+}
+
+export { ovationChance };
