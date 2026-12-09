@@ -9,7 +9,7 @@ export const TRIP_CONTENT = {
   tromso: {
     mainCity: 'tromso-norway', base: 'Tromsø', toursChecked: CHECKED,
     h1: 'Northern lights in Tromsø: when to go, tours and where to stay',
-    title: 'Northern lights in Tromsø: best time, tour prices and tonight\'s forecast',
+    title: 'Tromsø Northern Lights: Best Time, Tours & Forecast',
     description: 'Tromsø northern lights guide: the season (late August to early April), polar night dates, what chase tours, cruises and reindeer nights cost, aurora cabins, and a live verdict for tonight.',
     lede: 'Tromsø sits right under the auroral oval, so on a clear, dark night the aurora is more likely than not. The catch is the coast: cloud rolls in off the sea, which is why the best tours are the ones that drive inland, sometimes all the way to Finland, to find a gap.',
     glance: [['Season', 'Late August – early April'], ['Polar night', 'About 27 Nov – 15 Jan'], ['Airport', 'Tromsø (TOS), 5 km from town'], ['Chase tours from', '$51 per adult'], ['Kp needed', 'Kp 0–1 is often enough']],
@@ -51,7 +51,7 @@ export const TRIP_CONTENT = {
   abisko: {
     mainCity: 'abisko-sweden', base: 'Abisko and Kiruna', toursChecked: CHECKED,
     h1: 'Northern lights in Abisko and Kiruna: the blue hole, tours and stays',
-    title: 'Abisko northern lights: Aurora Sky Station, tours, Icehotel and tonight\'s forecast',
+    title: 'Abisko Northern Lights: Sky Station, Tours & Forecast',
     description: 'Abisko and Kiruna northern lights guide: the "blue hole" of clear sky, Aurora Sky Station prices, chase tours from $61, glass igloos and the Icehotel, plus a live verdict for tonight.',
     lede: 'Abisko is famous for one thing: when the rest of northern Sweden is cloudy, the sky over the lake often stays open. The mountains around it make a rain shadow that locals call the blue hole. Add a national park with almost no light pollution and a chairlift up to an aurora station, and it is one of the calmest places to wait for the lights.',
     glance: [['Season', 'Late Aug – April (best mid-Nov to mid-Mar)'], ['Polar night', 'About 4 weeks in Kiruna, ending early January'], ['Getting there', 'Fly to Kiruna, then train or bus ~100 km'], ['Chase tours from', '$61 per adult'], ['Aurora Sky Station', 'Night visit from SEK 1,295']],
@@ -93,7 +93,7 @@ export const TRIP_CONTENT = {
   'finnish-lapland': {
     mainCity: 'rovaniemi-finland', base: 'Rovaniemi, Levi and Saariselkä', toursChecked: CHECKED,
     h1: 'Northern lights in Finnish Lapland: Rovaniemi, Levi, Saariselkä and the glass igloos',
-    title: 'Finnish Lapland northern lights: glass igloos, tours, best time and tonight\'s forecast',
+    title: 'Finnish Lapland Northern Lights: Igloos, Tours & Forecast',
     description: 'Northern lights in Finnish Lapland: how often you see them (FMI: about half of clear nights at Levi and Saariselkä), glass igloo prices, tours from Rovaniemi from $86, and a live verdict for tonight.',
     lede: 'Finnish Lapland is where the glass igloo was born: a heated bed under a glass dome, so you can watch for the aurora without standing in -25 °C. The odds improve the further north you go, and Finland\'s weather service publishes exactly how much.',
     glance: [['Season', 'Late August – early April'], ['Clear-night odds', '~50% at Levi and Saariselkä, 75% at Kilpisjärvi'], ['Airports', 'Rovaniemi, Kittilä (Levi), Ivalo (Saariselkä, Inari)'], ['Tours from', '$86 per adult'], ['Glass igloos', 'from about €278 a night (autumn)']],
@@ -136,7 +136,7 @@ export const TRIP_CONTENT = {
   iceland: {
     mainCity: 'reykjavik-iceland', base: 'Reykjavík and Akureyri', toursChecked: CHECKED,
     h1: 'Northern lights in Iceland: Reykjavík tours, the north and when to go',
-    title: 'Northern lights in Iceland: best time, Reykjavík tours, hotels and tonight\'s forecast',
+    title: 'Northern Lights in Iceland: Best Time, Tours & Forecast',
     description: 'Iceland northern lights guide: the season (September to April), dark spots inside Reykjavík, bus, minibus, 4x4 and boat tour prices from $82, aurora hotels like Hotel Rangá, and a live verdict.',
     lede: 'Iceland sits under the auroral oval and is a short flight from Europe and the US east coast. The aurora is rarely the problem here; the weather is. Fronts cross the island fast, so the trick is flexibility: a tour with a free retry, or a car and the cloud forecast.',
     glance: [['Season', 'September – April (late Aug at the edges)'], ['Polar night', 'None: Iceland is south of the Arctic Circle'], ['Airport', 'Keflavík (KEF), ~50 km from Reykjavík'], ['Tours from', '$82 per adult'], ['Kp needed', 'Kp 1–2 is often enough']],
@@ -178,7 +178,7 @@ export const TRIP_CONTENT = {
   fairbanks: {
     mainCity: 'fairbanks-alaska', base: 'Fairbanks', toursChecked: CHECKED,
     h1: 'Northern lights in Fairbanks, Alaska: odds, tours and where to stay',
-    title: 'Fairbanks northern lights: season, tours, Chena Hot Springs and tonight\'s forecast',
+    title: 'Fairbanks Northern Lights: Season, Tours & Forecast',
     description: 'Fairbanks aurora guide: visible on about four of five clear, dark nights (Explore Fairbanks), the August 21 – April 21 season, viewing spots, tour prices from $130, Chena Hot Springs and a live verdict.',
     lede: 'Fairbanks is the American answer to Tromsø: right under the auroral oval, but inland, so the winter air is dry, cold and often clear. Explore Fairbanks says the aurora shows on average four nights out of five when the sky is clear and dark, and that three nights or more out late in the evening give better than a 90% chance.',
     glance: [['Season', 'August 21 – April 21'], ['Odds', '4 of 5 clear, dark nights; >90% with 3+ nights'], ['Flights', 'Direct from Seattle year-round'], ['Tours from', '$130 per adult'], ['December average', '-4.3 °F (-20 °C)']],
@@ -219,7 +219,7 @@ export const TRIP_CONTENT = {
   yellowknife: {
     mainCity: 'yellowknife-canada', base: 'Yellowknife', toursChecked: CHECKED,
     h1: 'Northern lights in Yellowknife: Canada\'s aurora capital',
-    title: 'Yellowknife northern lights: odds, Aurora Village packages, tours and tonight\'s forecast',
+    title: 'Yellowknife Northern Lights: Tours, Packages & Forecast',
     description: 'Yellowknife aurora guide: up to 240 active nights a year and about a 98% chance over three nights (NWT Tourism), fall and winter seasons, tours from $52, Aurora Village packages and a live verdict.',
     lede: 'Yellowknife sits on flat taiga right under the auroral oval, with a dry continental climate that keeps the sky clear for long stretches. Northwest Territories Tourism counts up to 240 nights of active northern lights a year and says three nights give you about a 98% chance of seeing them.',
     glance: [['Seasons', 'Mid-Aug – Sept, and mid-Nov – early April'], ['Odds', '~98% over three nights (NWT Tourism)'], ['Flights', '1.5–2.5 h from Edmonton, Calgary, Vancouver'], ['Tours from', '$52 per adult'], ['Aurora Village', '3 nights from CAD 970 per person']],

@@ -18,6 +18,10 @@ export const level = (chance) => (chance >= GO_AT ? 'go' : chance >= MAYBE_AT ? 
 export const pct = (x) => `${Math.round(x * 100)}%`;
 
 export function layout({ title, description, path, body, jsonld = [], built, ogType = 'website', bodyClass = '', noindex = false }) {
+  // Google cuts titles near 60 chars and descriptions near 155: drop the brand suffix first, then trim at a word.
+  if (title.length > 60) title = title.replace(/ · (Aurorama|Aurora forecast)$/, '');
+  if (title.length > 60) title = title.replace(/ · .*$/, '');
+  if (description.length > 155) description = `${description.slice(0, 154).replace(/[\s,.;:–-]+\S*$/, '')}…`;
   const canonical = abs(path);
   const ld = jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`).join('');
   const ads = ADS.adsenseClient ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(ADS.adsenseClient)}" crossorigin="anonymous"></script>` : '';
@@ -54,6 +58,7 @@ ${ld}${ads}
     <nav class="nav" aria-label="Main">
       <a href="${href('/northern-lights/')}">Cities</a>
       <a href="${href('/trips/')}">Trips</a>
+      <a href="${href('/guides/')}">Guides</a>
       <a href="${href('/kp-index/')}">Kp needed</a>
       <a href="${href('/camera-settings/')}">Camera</a>
       <a class="nav-app" href="${href('/app/')}">Get alerts</a>
@@ -74,6 +79,7 @@ ${body}
       <a href="${href('/northern-lights/')}">All cities</a>
       <a href="${href('/southern-lights/')}">Southern lights</a>
       <a href="${href('/trips/')}">Aurora trips</a>
+      <a href="${href('/guides/')}">Aurora guides</a>
       <a href="${href('/kp-index/')}">What Kp do I need?</a>
       <a href="${href('/camera-settings/')}">Camera settings</a>
       <a href="${href('/check/')}">Check my exact spot</a>

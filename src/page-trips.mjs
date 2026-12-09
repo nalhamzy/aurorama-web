@@ -23,7 +23,7 @@ export function tripsIndexPage({ trips, results, now }) {
 </section>
 <div class="wrap">${appCard('trips')}</div>`;
   return layout({
-    title: 'Best places to see the northern lights: aurora trip guides · Aurorama',
+    title: 'Best Places to See the Northern Lights: Trip Guides',
     description: 'Where to see the northern lights: Tromsø, Abisko, Finnish Lapland, Iceland, Fairbanks and Yellowknife, with when to go, tour prices, where to stay and a live verdict for tonight.',
     path: '/trips/', built: now, body, jsonld: [breadcrumbs([['Home', '/'], ['Trips', '/trips/']])],
   });

@@ -101,7 +101,7 @@ export function cameraPage({ now }) {
 ${adSlot('camera-mid')}
 <div class="wrap">${appCard('camera')}</div>`;
   return layout({
-    title: 'Northern lights camera settings: ISO, shutter, focus (calculator) · Aurorama',
+    title: 'Northern Lights Camera Settings Calculator (Phone & DSLR)',
     description: 'Camera settings for the northern lights: ISO, shutter speed, aperture, white balance and focus for iPhone, Android and DSLR or mirrorless cameras, by how bright the aurora is.',
     path: '/camera-settings/', built: now, body, jsonld: [breadcrumbs([['Home', '/'], ['Camera settings', '/camera-settings/']])],
   });
@@ -125,7 +125,7 @@ export function checkPage({ now }) {
 </section>
 <div class="wrap">${appCard('check')}</div>`;
   return layout({
-    title: 'Northern lights at my location tonight: check your exact spot · Aurorama',
+    title: 'Northern Lights at My Location Tonight: Check Your Spot',
     description: 'Will I see the northern lights from where I am tonight? Use your location for a GO, MAYBE or NO with the best hour, from NOAA aurora data and your local cloud forecast.',
     path: '/check/', built: now, body, bodyClass: 'page-check', jsonld: [breadcrumbs([['Home', '/'], ['Check my spot', '/check/']])],
   });
@@ -155,7 +155,7 @@ export function appPage({ now }) {
   </div>
 </section>`;
   return layout({
-    title: 'Aurorama: northern lights alerts for your exact spot (iPhone app)',
+    title: 'Aurorama: Northern Lights Alerts App for iPhone',
     description: 'Aurorama is an aurora forecast app with one honest GO, MAYBE or NO for your exact spot and push alerts when it is worth going out. No ads, no account.',
     path: '/app/', built: now, body, jsonld: [{ '@context': 'https://schema.org', '@type': 'MobileApplication', name: 'Aurorama: Northern Lights', operatingSystem: 'iOS', applicationCategory: 'WeatherApplication', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }],
   });
