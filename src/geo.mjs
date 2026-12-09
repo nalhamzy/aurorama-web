@@ -34,8 +34,9 @@ export const slugify = (s) => s.normalize('NFKD').replace(/[̀-ͯ]/g, '').replac
 function parse(line) {
   const [name, lat, lon, tz] = line.split('|');
   const m = name.match(/^(.*), ([A-Z]{2})$/);
-  let city = name, region = null, country = null;
-  if (m) { city = m[1]; region = STATES[m[2]] ?? m[2]; country = 'United States'; }
+  let city = name, region = null, country = null, key = null;
+  if (m && STATES[m[2]]) { city = m[1]; region = STATES[m[2]]; country = 'United States'; }
+  else if (m && m[2] === 'UK') { city = m[1]; country = 'United Kingdom'; key = `${city} UK`; } // keep the /london-uk/ URLs
   else if (name.includes(', ')) { const i = name.lastIndexOf(', '); city = name.slice(0, i); country = name.slice(i + 2); }
   else { country = name; }
   if (['Scotland'].includes(country)) { region = country; country = 'United Kingdom'; }
@@ -43,11 +44,12 @@ function parse(line) {
   const place = region ? `${city}, ${region}` : (city === country ? city : `${city}, ${country}`);
   const latN = Number(lat), lonN = Number(lon);
   const north = latN >= 0;
+  key ??= region ? `${city} ${region}` : (city === country ? city : `${city} ${country}`);
   return {
     name: city, region, country, place, lat: latN, lon: lonN, tz, north,
-    slug: slugify(region ? `${city} ${region}` : (city === country ? city : `${city} ${country}`)),
+    slug: slugify(key),
     lights: north ? 'northern lights' : 'southern lights',
-    path: `/${north ? 'northern-lights' : 'southern-lights'}/${slugify(region ? `${city} ${region}` : (city === country ? city : `${city} ${country}`))}/`,
+    path: `/${north ? 'northern-lights' : 'southern-lights'}/${slugify(key)}/`,
   };
 }
 
