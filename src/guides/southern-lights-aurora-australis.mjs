@@ -39,9 +39,8 @@ export default {
   ],
   sources: [
     ['Australia.com: where to see the southern lights', 'https://www.australia.com/en/things-to-do/nature-and-national-parks/where-to-see-the-southern-lights.html'],
-    ['Discover Tasmania: how to see the Aurora Australis', 'https://www.discovertasmania.com.au/stories/southern-lights/'],
     ['New Zealand: Aurora Australis', 'https://www.newzealand.com/int/feature/aurora-australis/'],
-    ['Australian Antarctic Program: auroras', 'https://www.antarctica.gov.au/about-antarctica/weather-and-climate/weather/auroras/'],
+    ['Australian Antarctic Division: aurora', 'https://www.antarctica.gov.au/about-antarctica/ice-and-atmosphere/atmosphere/from-the-ground-to-space/aurora/'],
     ['Bureau of Meteorology: Space Weather Services, aurora', 'https://www.sws.bom.gov.au/Aurora'],
   ],
   related: ['geomagnetic-storm-today', 'northern-lights-tonight-uk'],
