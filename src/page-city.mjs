@@ -2,7 +2,7 @@ import { layout, esc, href, VERDICT, hourRibbon, polarMap, appCard, adSlot, brea
 import { clock, dayName, tzAbbr, km, kpOdds } from './geo.mjs';
 import { headline, reasons, seasonText } from './words.mjs';
 
-const fmtKp = (k) => (k <= 0 ? '0' : String(Math.ceil(k * 2) / 2).replace('.5', '½'));
+const fmtKp = (k) => (k <= 0 ? '0' : String(Math.ceil(k * 2) / 2).replace(/^0.5$/, '½').replace('.5', '½'));
 
 export function cityPage({ c, n, all, rays, now, trips, results, guides = [] }) {
   const t = n.tonight, v = VERDICT[t.verdict];

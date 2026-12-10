@@ -2,7 +2,7 @@ import { layout, esc, href, VERDICT, appCard, adSlot, breadcrumbs, storeButtons 
 import { STORM_DAYS, kpOdds } from './geo.mjs';
 import { kpChart } from './page-home.mjs';
 
-const fmtKp = (k) => (k <= 0 ? '0' : String(Math.ceil(k * 2) / 2).replace('.5', '½'));
+const fmtKp = (k) => (k <= 0 ? '0' : String(Math.ceil(k * 2) / 2).replace(/^0.5$/, '½').replace('.5', '½'));
 
 export function kpPage({ cities, results, space, now }) {
   const rows = [...cities].sort((a, b) => a.kpNeeded - b.kpNeeded).map((c) => {

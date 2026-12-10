@@ -6,7 +6,7 @@ import { clock, tzAbbr } from './geo.mjs';
 import { kpChart } from './page-home.mjs';
 import { SITE } from './config.mjs';
 
-const fmtKp = (k) => (k <= 0 ? '0' : String(Math.ceil(k * 2) / 2).replace('.5', '½'));
+const fmtKp = (k) => (k <= 0 ? '0' : String(Math.ceil(k * 2) / 2).replace(/^0.5$/, '½').replace('.5', '½'));
 
 export async function loadGuides() {
   const dir = new URL('./guides/', import.meta.url);
