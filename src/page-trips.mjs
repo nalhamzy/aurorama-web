@@ -29,7 +29,8 @@ export function tripsIndexPage({ trips, results, now }) {
   });
 }
 
-export function tripPage({ g, cities, results, now }) {
+export function tripPage({ g, cities, results, now, guides = [] }) {
+  const tripGuides = guides.filter((x) => typeof x.cities === 'function' && cities.some((c) => g.cities.includes(c.slug) && x.cities(c)));
   const tc = TRIP_CONTENT[g.slug];
   const c = cities.find((x) => x.slug === tc.mainCity);
   const n = results.get(c.slug); const t = n.tonight; const v = VERDICT[t.verdict];
@@ -65,6 +66,7 @@ export function tripPage({ g, cities, results, now }) {
 ${stays ? `<section class="wrap section"><h2>Where to stay for the aurora</h2><ul class="stays">${stays}</ul></section>` : ''}
 ${adSlot(`trip-${g.slug}`)}
 <div class="wrap">${appCard(`trip-${g.slug}`, { place: g.short, northern: true })}</div>
+${tripGuides.length ? `<section class="wrap section"><h2 class="h3">Guides for this trip</h2><ul class="chips">${tripGuides.map((x) => `<li><a href="${href(x.path)}">${esc(x.nav)}</a></li>`).join('')}</ul></section>` : ''}
 <section class="wrap section prose">
   <h2>Tips for ${esc(g.short)}</h2>
   <ul>${tc.tips.map((x) => `<li>${x}</li>`).join('')}</ul>

@@ -112,7 +112,8 @@ ${guides.length ? `<section class="wrap section">
   });
 }
 
-export function indexPage({ cities, results, now, north }) {
+export function indexPage({ cities, results, now, north, guides = [] }) {
+  const guidesOf = (list) => guides.filter((g) => typeof g.cities === 'function' && list.some((c) => g.cities(c)));
   const list = cities.filter((c) => c.north === north);
   const groups = new Map();
   for (const c of list) {
@@ -130,7 +131,7 @@ export function indexPage({ cities, results, now, north }) {
   <p class="lead muted">Tonight's verdict for ${list.length} cities, refreshed every hour. Kp is the index each city needs for a glow on the horizon.</p>
 </section>
 <section class="wrap section">
-${order.map((k) => `<h2 class="h3">${esc(k)}</h2><ul class="city-list">${groups.get(k).sort((a, b) => a.name.localeCompare(b.name)).map((c) => {
+${order.map((k) => `<h2 class="h3">${esc(k)}</h2>${guidesOf(groups.get(k)).length ? `<p class="small">Guide${guidesOf(groups.get(k)).length > 1 ? 's' : ''}: ${guidesOf(groups.get(k)).map((g) => `<a href="${href(g.path)}">${esc(g.nav)}</a>`).join(' · ')}</p>` : ''}<ul class="city-list">${groups.get(k).sort((a, b) => a.name.localeCompare(b.name)).map((c) => {
     const t = results.get(c.slug)?.tonight; const v = VERDICT[t?.verdict ?? 'no'];
     return `<li><a href="${href(c.path)}"><span class="pill ${v.cls}">${v.shape} ${v.word}</span><b>${esc(c.name)}</b>${c.region && c.country === 'United States' ? `<span class="muted small">${esc(c.region)}</span>` : ''}<span class="kpn small">Kp ${c.kpNeeded <= 0 ? '0' : Math.ceil(c.kpNeeded)}</span></a></li>`;
   }).join('')}</ul>`).join('\n')}

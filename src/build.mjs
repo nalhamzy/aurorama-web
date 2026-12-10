@@ -43,8 +43,8 @@ const write = (path, html, { sitemap = true, priority = 0.5, freq = 'hourly', la
 const trips = TRIPS.filter((g) => TRIP_CONTENT[g.slug]);
 const guides = await loadGuides();
 write('/', homePage({ cities, results, space, rays, now, trips, guides }), { priority: 1 });
-write('/northern-lights/', indexPage({ cities, results, now, north: true }), { priority: 0.8 });
-write('/southern-lights/', indexPage({ cities, results, now, north: false }), { priority: 0.6 });
+write('/northern-lights/', indexPage({ cities, results, now, north: true, guides }), { priority: 0.8 });
+write('/southern-lights/', indexPage({ cities, results, now, north: false, guides }), { priority: 0.6 });
 for (const c of cities) {
   write(c.path, cityPage({ c, n: results.get(c.slug), all: cities, rays: c.north ? rays : raysSouth, now, trips, results, guides: guidesFor(c, guides) }), { priority: c.kpNeeded < 6 ? 0.7 : 0.5 });
 }
@@ -56,7 +56,7 @@ write('/about/', aboutPage({ now }), { priority: 0.3, freq: 'monthly' });
 write('/privacy/', privacyPage({ now }), { priority: 0.1, freq: 'yearly' });
 write('/404.html', notFoundPage({ now }), { sitemap: false });
 write('/trips/', tripsIndexPage({ trips, results, now }), { priority: 0.8, freq: 'weekly' });
-for (const g of trips) write(`/trips/${g.slug}/`, tripPage({ g, cities, results, now }), { priority: 0.8, freq: 'daily' });
+for (const g of trips) write(`/trips/${g.slug}/`, tripPage({ g, cities, results, now, guides }), { priority: 0.8, freq: 'daily' });
 const ctx = { cities, results, space, rays, raysSouth, now };
 write('/guides/', guidesIndexPage({ guides, now }), { priority: 0.8, freq: 'daily' });
 for (const g of guides) write(g.path, guidePage({ g, guides, ctx }), { priority: 0.8, freq: g.live ? 'hourly' : 'weekly', lastmod: g.live ? null : `${g.updated}T08:00:00.000Z` });
