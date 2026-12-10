@@ -93,16 +93,35 @@ export function cameraPage({ now }) {
   <h2>Quick table</h2>
   <div class="tablewrap"><table class="kptable"><thead><tr><th>What you see</th><th>ISO</th><th>Shutter</th><th>Aperture</th></tr></thead><tbody>${presets.map((p) => `<tr>${p.map((x) => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
   <p class="small muted">For a full-frame camera at f/2.8. Each full stop slower (f/4) needs double the ISO or double the time.</p>
-  <h2>Phones</h2>
-  <p><b>iPhone</b> (11 and newer): put it on a tripod or a steady rock and Night mode offers up to 30 seconds; slide to the maximum. Turn off the flash and tap to focus on the darkest part of the sky. Pro models can shoot in ProRAW for more room to edit.</p>
-  <p><b>Android</b>: use Night Sight (Pixel) or Pro / Expert mode: ISO 800–1600, shutter 4–10 seconds, focus manually to infinity (the mountain icon), white balance around 4000 K.</p>
-  <p>Phone sensors pick up colour your eyes can't see in faint aurora, so if the sky looks grey-white to you, take a photo anyway.</p>
+  <h2>Photographing the northern lights on an iPhone or Android phone</h2>
+  <p>Aurora borealis photography no longer needs a big camera: a recent phone on something steady catches more colour than your eyes see. What the phone makers themselves say about their night modes:</p>
+  <h3>iPhone: Night mode and ProRAW</h3>
+  <ul>
+    <li><b>Night mode</b> works on iPhone 11 and later and turns on by itself in the dark; the icon at the top turns yellow. The number beside it is how long the shot will take.</li>
+    <li><b>Make it longer:</b> tap the arrow above the viewfinder, tap the Night mode button and drag the slider to <b>Max</b>. Apple recommends a tripod for stability; the darker the scene, the longer the capture.</li>
+    <li><b>Flash and Live Photos off.</b> Turning either on switches Night mode off.</li>
+    <li><b>ProRAW</b> (iPhone 12 Pro and later Pro models): Settings › Camera › Formats › Apple ProRAW &amp; Resolution Control, then tap RAW in the Camera app. It works with Night mode (saved at 12 MP) and gives more room to fix exposure and white balance later. Files are large: about 25 MB at 12 MP.</li>
+  </ul>
+  <h3>Google Pixel: Night Sight and Astrophotography</h3>
+  <ul>
+    <li><b>Night Sight</b> is in the Camera mode carousel and also turns on automatically in low light (not with the flash on).</li>
+    <li><b>Astrophotography:</b> choose Night Sight, point at the sky and set the phone on a tripod or something steady, hands off. When the shutter switches to Astrophotography, tap it and keep still until the countdown ends. Without a stand you can force it: controls icon (bottom right), slide Night Sight to <b>Astro</b>.</li>
+    <li>On Pixel 4a (5G) and later it works only at 1x zoom or more, so use the main lens, not ultra-wide. Google suggests going 45 to 90 minutes after sunset and away from city lights.</li>
+  </ul>
+  <h3>Samsung Galaxy and other Androids: Pro mode</h3>
+  <ul>
+    <li>Camera › Mode › <b>Pro</b> gives manual ISO, shutter speed, white balance and focus (Pro mode is not on every model).</li>
+    <li>Samsung’s own advice for the dark: a slower shutter and higher ISO brighten the picture, with more noise as ISO rises, and its low-light guide says to keep the camera still for several seconds. A tripod or a rock and the self-timer do that.</li>
+    <li><b>Starting point to try</b> (ours, not Samsung’s): ISO 800–1600, shutter 4–10 s, focus dragged to infinity, white balance around 4000 K. Look at the shot, then lengthen the shutter if it is dark or shorten it if the aurora is moving fast and smearing.</li>
+  </ul>
+  <p>Phone sensors pick up colour your eyes can’t see in faint aurora, so if the sky looks grey-white to you, take a photo anyway. Before you go, <a href="${href('/check/')}">check your spot</a> for clear sky and the <a href="${href('/kp-index/')}">Kp your city needs</a>.</p>
+  <p class="small muted">Phone sources: <a href="https://support.apple.com/en-us/102519" rel="noopener">Apple: Use Night mode on your iPhone</a> · <a href="https://support.apple.com/en-us/119916" rel="noopener">Apple: About Apple ProRAW</a> · <a href="https://support.google.com/pixelcamera/answer/9708795" rel="noopener">Pixel Camera Help: Night Sight and Astrophotography</a> · <a href="https://www.samsung.com/ae/support/mobile-devices/how-to-use-the-cameras-pro-mode-on-samsung-galaxy-phones/" rel="noopener">Samsung: Pro mode on Galaxy phones</a> · <a href="https://www.samsung.com/us/explore/photography/master-low-light-photography-with-galaxy/" rel="noopener">Samsung: low-light photography</a></p>
 </section>
 ${adSlot('camera-mid')}
 <div class="wrap">${appCard('camera')}</div>`;
   return layout({
     title: 'Northern Lights Camera Settings Calculator (Phone & DSLR)',
-    description: 'Camera settings for the northern lights: ISO, shutter speed, aperture, white balance and focus for iPhone, Android and DSLR or mirrorless cameras, by how bright the aurora is.',
+    description: 'Northern lights camera settings for iPhone, Android and DSLR: ISO, shutter, aperture, white balance and focus by aurora brightness, plus phone night modes.',
     path: '/camera-settings/', built: now, body, jsonld: [breadcrumbs([['Home', '/'], ['Camera settings', '/camera-settings/']])],
   });
 }
@@ -153,10 +172,42 @@ export function appPage({ now }) {
       <img src="${href('/assets/shot-tonight.jpg')}" alt="Aurorama showing a verdict with the best hour and reasons" width="600" height="1300" loading="lazy">
     </div>
   </div>
+</section>
+<section class="wrap section prose">
+  <h2>What is an aurora alert?</h2>
+  <p>An aurora alert is a notice that the northern (or southern) lights may be visible soon. Most free alert services measure one thing: how disturbed the Earth’s magnetic field is. NOAA’s Space Weather Prediction Center emails geomagnetic storm watches up to three days ahead, warnings minutes to a couple of hours ahead from solar wind measured upstream of Earth, and alerts when the K-index actually reaches a threshold (K4 and up). Magnetometer services such as AuroraWatch UK do the same job for one country.</p>
+  <p>That is useful, but it answers “is there a storm?”, not “can I see it from here tonight?”. A storm alert can arrive in daylight, under solid cloud, or for a Kp too low to reach your latitude. That gap is what our alert is built for.</p>
+  <h2>How the Aurorama alert works</h2>
+  <ul>
+    <li><b>It is about your spot.</b> Our server checks NOAA space weather and the cloud forecast for your spot every 5 minutes and works out the same GO / MAYBE / NO you see in the app: aurora strength toward the pole, cloud, darkness, the moon and your light pollution.</li>
+    <li><b>It only fires when it is worth going out.</b> You choose GO only, or MAYBE and GO. Never for a NO, never in daylight.</li>
+    <li><b>It does not nag.</b> One alert per spot per night, plus one more if a MAYBE becomes a GO. Optional quiet hours.</li>
+    <li><b>You can check it.</b> Alert history in the app, and a test-alert button in Settings.</li>
+  </ul>
+  <p>Push alerts are part of Aurorama Plus, an optional subscription (monthly or yearly) or a one-time lifetime purchase; the store shows the price in your currency before you pay. The tonight verdict for your spot and the live Kp are free. Aurorama is on iPhone; Android is not out yet.</p>
+  <h2>Aurora alert sources compared</h2>
+  <div class="tablewrap"><table class="kptable"><thead><tr><th>Source</th><th>Where</th><th>What triggers it</th><th>How you get it</th><th>Knows your sky?</th></tr></thead><tbody>
+    <tr><td>NOAA SWPC alerts</td><td>Worldwide</td><td>Geomagnetic storm watches, warnings and K-index alerts</td><td>Email subscription</td><td>No</td></tr>
+    <tr><td>AuroraWatch UK (Lancaster University)</td><td>UK</td><td>UK magnetometers: green, yellow, amber, red</td><td>X, Facebook, Telegram, free API</td><td>No; alerts can come in daytime</td></tr>
+    <tr><td>Finnish Meteorological Institute</td><td>Finland</td><td>Magnetometer stations crossing an aurora threshold</td><td>Web page of the latest observations</td><td>No</td></tr>
+    <tr><td>Bureau of Meteorology Space Weather</td><td>Australia</td><td>Aurora Outlook (3–7 days), Watch (up to 48 h), Alert (under way)</td><td>Email mailing list</td><td>No</td></tr>
+    <tr><td>Aurorama app (Plus)</td><td>Anywhere</td><td>A GO (or MAYBE, if you choose) at your own spot</td><td>Push notification on iPhone</td><td>Yes: cloud, darkness, moon</td></tr>
+  </tbody></table></div>
+  <p class="small muted">The official services come straight from the people who measure the field: they are the primary data, and worth following. Aurorama builds on NOAA data and adds your sky, which makes it the more direct answer to “should I go outside?”. It is still a forecast, not a promise.</p>
+  <h2>What makes a good northern lights app</h2>
+  <p>Whichever northern lights app you try, check four things. Does it talk about <em>your</em> location, or only show a global Kp? Does it account for cloud and daylight? Can you control how often it notifies you? Does it say where its data comes from? Aurorama does all four and names its sources: NOAA SWPC (OVATION aurora nowcast, Kp, solar wind) and MET Norway for cloud cover. No ads, no account.</p>
+  <p>On the web you get the same kind of verdict for free: <a href="${href('/check/')}">check your exact spot</a>, see <a href="${href('/kp-index/')}">which Kp each city needs</a>, or read <a href="${href('/about/')}">how the verdict is worked out</a>. Once you are out there, the <a href="${href('/camera-settings/')}">camera settings calculator</a> helps you photograph it.</p>
+  <h2>Sources</h2>
+  <ul class="small">
+    <li><a href="https://www.spaceweather.gov/content/subscription-services" rel="noopener">NOAA SWPC: subscription services</a></li>
+    <li><a href="https://aurorawatch.lancs.ac.uk/alerts/" rel="noopener">AuroraWatch UK: alerts</a></li>
+    <li><a href="https://en.ilmatieteenlaitos.fi/auroras-and-space-weather" rel="noopener">Finnish Meteorological Institute: auroras and space weather</a></li>
+    <li><a href="https://www.sws.bom.gov.au/Aurora" rel="noopener">Bureau of Meteorology Space Weather: aurora</a></li>
+  </ul>
 </section>`;
   return layout({
-    title: 'Aurorama: Northern Lights Alerts App for iPhone',
-    description: 'Aurorama is an aurora forecast app with one honest GO, MAYBE or NO for your exact spot and push alerts when it is worth going out. No ads, no account.',
+    title: 'Aurora Alert App for iPhone: Aurorama Northern Lights',
+    description: 'Aurora alert for your exact spot: Aurorama pushes a notice only when tonight is a GO, checking NOAA data and your clouds every 5 minutes. No ads.',
     path: '/app/', built: now, body, jsonld: [{ '@context': 'https://schema.org', '@type': 'MobileApplication', name: 'Aurorama: Northern Lights', operatingSystem: 'iOS', applicationCategory: 'WeatherApplication', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }],
   });
 }
