@@ -1,0 +1,94 @@
+// Target: "northern lights christmas" (Keyword Planner worldwide 1K–10K; KP pull 2026-12-10).
+// SERP 2026-12-10: news pieces on last year's Christmas Eve storm forecast, holiday listicles, tour-operator pages.
+// None gives the hours of darkness on 25 December or the moon phase for this Christmas. Ours computes both for nine
+// destinations from the same sun and moon model as the forecasts, plus tonight's verdicts and the Kp forecast.
+import { sunAltitude, moonIllumination } from '../model.mjs';
+
+const HOUR = 3600e3;
+const PLACES = ['tromso-norway', 'alta-norway', 'abisko-sweden', 'ivalo-finland', 'levi-finland', 'rovaniemi-finland', 'reykjavik-iceland', 'fairbanks-alaska', 'yellowknife-canada'];
+
+// The Christmas this page is about: this year's until 26 December, then next year's.
+const xmasYear = (now) => {
+  const d = new Date(now);
+  return d.getUTCMonth() === 11 && d.getUTCDate() > 26 ? d.getUTCFullYear() + 1 : d.getUTCFullYear();
+};
+
+// Hours of sky darker than 12° (nautical darkness, the same test as the city pages) and hours of sun above the
+// horizon on one local day, sampled every 15 minutes.
+function dayLight(c, y, m, d) {
+  const start = Date.UTC(y, m, d) - Math.round(c.lon / 15) * HOUR;
+  let dark = 0, sun = 0;
+  for (let q = 0; q < 96; q++) {
+    const a = sunAltitude(start + q * 15 * 60e3, c.lat, c.lon);
+    if (a < -12) dark += 0.25;
+    if (a > -0.833) sun += 0.25;
+  }
+  return { dark, sun };
+}
+const fmtH = (h) => {
+  const r = Math.round(h * 2) / 2;
+  return r === 0 ? '0 h' : `${r % 1 ? `${Math.floor(r) || ''}½` : r} h`;
+};
+// Moon lit fraction at 22:00 UTC, a fair stand-in for evening in Europe and the afternoon dark in North America.
+const moon = (y, m, d) => Math.round(moonIllumination(Date.UTC(y, m, d, 22)) * 100);
+
+export default {
+  slug: 'northern-lights-christmas',
+  kind: 'learn',
+  published: '2026-12-10',
+  nav: 'Northern lights at Christmas',
+  dek: 'Where to see the aurora over Christmas and New Year: hours of darkness on 25 December, this year’s moon, and tonight’s verdicts.',
+  title: 'Northern Lights at Christmas: Where to Go and What to Expect',
+  description: 'Northern lights at Christmas: dark hours on 25 December in Tromsø, Lapland, Iceland, Alaska and Canada, this year’s moon, and tonight’s verdicts.',
+  h1: 'Northern lights at Christmas and New Year',
+  lede: 'Christmas is one of the darkest weeks of the year for the northern lights: in Tromsø, Abisko and northern Lapland the sun does not rise at all, and even Reykjavík and Fairbanks get about 15 hours of real darkness. Darkness is only one part of it, though. Cloud, deep cold, holiday opening hours and the moon decide how many of those hours you can use. Below are the dark hours on 25 December for nine destinations, the moon for this Christmas, and tonight’s verdict for each place, updated every hour.',
+  live: (k) => {
+    const y = xmasYear(k.now);
+    const list = PLACES.map((s) => k.cities.find((c) => c.slug === s)).filter(Boolean);
+    const on = list.filter((c) => (k.results.get(c.slug)?.tonight.verdict ?? 'no') !== 'no');
+    const tonight = on.length
+      ? `Tonight ${on.length} of these ${list.length} places ${on.length > 1 ? 'are' : 'is'} on GO or MAYBE: ${on.map((c) => `<a href="${k.href(c.path)}">${k.esc(c.name)}</a>`).join(', ')}.`
+      : `Tonight none of these ${list.length} places is on GO or MAYBE, which under the oval usually means cloud rather than no aurora.`;
+    const rows = list.map((c) => {
+      const x = dayLight(c, y, 11, 25);
+      return `<tr><td><a href="${k.href(c.path)}">${k.esc(c.name)}</a></td><td class="num">${x.sun === 0 ? '<b>none</b> (polar night)' : fmtH(x.sun)}</td><td class="num">${fmtH(x.dark)}</td><td class="num">${fmtH(c.darkByMonth[11])}</td><td class="num">${k.fmtKp(c.kpNeeded)}</td></tr>`;
+    }).join('');
+    return `<p class="lead">${tonight} On 25 December ${y} the moon will be ${moon(y, 11, 25)}% lit; on New Year’s Eve, ${moon(y, 11, 31)}%.</p>
+<h2 class="h3">Daylight and darkness on 25 December ${y}</h2>
+<div class="tablewrap"><table class="kptable"><thead><tr><th>Place</th><th class="num">Sun above horizon</th><th class="num">Dark hours</th><th class="num">Dark hours, mid-Dec</th><th class="num">Kp needed</th></tr></thead><tbody>${rows}</tbody></table></div>
+<p class="small muted">Computed for each place with the same sun model as our forecasts. Dark hours: the sun more than 12° below the horizon (nautical darkness, when faint aurora becomes visible). The mid-December column is the figure our <a href="${k.href('/guides/best-time-to-see-the-northern-lights/')}">best time guide</a> uses; around the solstice the two barely differ. Moon: share of the disc lit at 22:00 UTC.</p>
+<h2 class="h3">Tonight at each destination</h2>${k.cityBoard(list)}
+<h2 class="h3">Kp index: the last day and the next three</h2>${k.kpChart(k.space, k.now)}
+<p class="small muted">NOAA’s Kp forecast reaches three days ahead, so Christmas Eve appears in this chart from about 21 December. Further out, NOAA’s 27-day outlook gives only a rough guide.</p>`;
+  },
+  sections: (k) => {
+    const y = xmasYear(k.now);
+    const m25 = moon(y, 11, 25), m31 = moon(y, 11, 31), m5 = moon(y + 1, 0, 5);
+    const kpc = (slug) => { const c = k.cities.find((x) => x.slug === slug); return c ? k.fmtKp(c.kpNeeded) : '5 to 6'; };
+    const full = [20, 21, 22, 23, 24, 25, 26, 27, 28].some((d) => moon(y, 11, d) >= 98);
+    return [
+      { h: 'Where it is dark enough at Christmas', html: `<p>Anywhere under the auroral oval works in late December, because the nights are at their longest. Visit Tromsø gives the polar night there as running from about 27 November to 15 January: the sun stays below the horizon, and midday brings a few hours of pink and blue twilight instead of daylight. Abisko and northern Finnish Lapland around Ivalo, Saariselkä and Inari are the same. Rovaniemi, right on the Arctic Circle, sees the sun just touch the horizon. Reykjavík, Fairbanks and Yellowknife get only a few hours of sun (the table above gives each figure) and long dark nights.</p><p>Under the oval the aurora does not need a storm: on a clear, dark night some activity is likely. So the question at Christmas is not the dark but the sky. See the <a href="/trips/">trip guides</a> for each destination, and the <a href="/guides/best-time-to-see-the-northern-lights/">best time guide</a> for how December compares with other months.</p>` },
+      { h: `The moon at Christmas ${y}`, html: `<p>${full ? `This year the full moon falls in Christmas week: on 25 December ${y} the moon is ${m25}% lit. A bright moon washes out faint aurora, though a strong display still shows through, and moonlight on snow makes good photographs. By New Year’s Eve it is down to ${m31}%, and by 5 January ${m5}%, so the darkest skies of the holiday come in the days after New Year.` : `On 25 December ${y} the moon is ${m25}% lit; on New Year’s Eve, ${m31}%; on 5 January, ${m5}%. A moon above about half lit washes out faint aurora, though strong displays still show through, so pick the nights with the least moon if you can.`}</p><p>Under the oval the moon matters less than at lower latitudes, because the aurora is often bright and overhead. It matters most for faint, low displays and for watching from places with some town light.</p>` },
+      { h: 'Cloud and cold', html: `<p>Darkness is guaranteed at Christmas; a clear sky is not. The Finnish Meteorological Institute names March and early April, not December, as the best time for auroras in northern Finland, partly because of the weather, and notes that the dark, cloudless nights the aurora needs are practically always cold. Expect deep frost inland in Lapland, Alaska and the Northwest Territories, and wind on the coasts. The most useful thing you can do is stay several nights and be ready to travel: tours in Tromsø, for example, drive inland toward clearer skies on cloudy nights. Every verdict on this page checks the local cloud forecast, and the <a href="/check/">check your spot</a> tool does the same for anywhere else.</p>` },
+      { h: 'The holidays themselves', html: `<p>Christmas is a busy week in the Arctic. Visit Tromsø says Christmas is a popular time to visit and recommends booking winter activities in advance; it notes that many shops close on the public holidays and that opening hours for shops, restaurants and attractions vary. In Norway the main celebration is on Christmas Eve, 24 December. Tour operators set their own schedules for 24 and 25 December, so check that your aurora tour actually runs on the night you want before you build a trip around it, and have a back-up night.</p><p>If you want to watch from bed, our <a href="/guides/glass-igloos-northern-lights/">glass igloo guide</a> covers what to check before booking, including heated glass and which way the roof faces. Over the holidays, the <a href="/app/">Aurorama app</a> sends one alert when your location turns GO, so you do not have to leave dinner to look.</p>` },
+      { h: 'Seeing it at Christmas without travelling', html: `<p>From Scotland, Ireland, Canada’s southern cities or the northern US, the aurora shows only during geomagnetic storms, but the long December nights give a storm more hours to be seen. Watch the <a href="/kp-index/">Kp index</a> in Christmas week: by our model Inverness needs about Kp ${kpc('inverness-scotland')}, Edinburgh about Kp ${kpc('edinburgh-scotland')} and Minneapolis about Kp ${kpc('minneapolis-minnesota')} for the aurora to show low in the north. You can also watch it live on <a href="/guides/aurora-webcams/">aurora webcams</a> in Lapland, Canada and Alaska, where it is dark for most of the day.</p>` },
+    ];
+  },
+  faq: (k) => {
+    const y = xmasYear(k.now);
+    return [
+      ['Can you see the northern lights at Christmas?', 'Yes. Late December has the longest nights of the year, and under the auroral oval, in northern Norway, Swedish and Finnish Lapland, Iceland, Alaska and northern Canada, some aurora is likely on any clear, dark night. Cloud is the main obstacle.'],
+      ['Where is the best place to see the northern lights at Christmas?', 'Places under the auroral oval with good road access to clearer skies: Tromsø and Alta in Norway, Abisko in Sweden, Ivalo, Saariselkä and Levi in Finland, Fairbanks in Alaska and Yellowknife in Canada. Inland spots are often clearer than the coast.'],
+      ['Is it dark all day in Lapland at Christmas?', 'In northern Lapland and Tromsø the sun does not rise around Christmas (the polar night), but midday still brings a few hours of twilight. Rovaniemi, on the Arctic Circle, sees the sun just touch the horizon.'],
+      [`Will the moon be a problem at Christmas ${y}?`, `On 25 December ${y} the moon is ${moon(y, 11, 25)}% lit and on New Year’s Eve ${moon(y, 11, 31)}%. A bright moon hides faint aurora but not strong displays; the nights with the least moon are best.`],
+      ['Do northern lights tours run on Christmas Eve?', 'It depends on the operator: each sets its own holiday schedule. Visit Tromsø recommends booking winter activities in advance over Christmas, as it is a popular time to visit. Confirm with your operator before you book flights.'],
+    ];
+  },
+  sources: [
+    ['Visit Tromsø: Christmas in Tromsø', 'https://www.visittromso.no/christmas/inspiration'],
+    ['Finnish Meteorological Institute: auroras in Finland', 'https://en.ilmatieteenlaitos.fi/auroras-in-finland'],
+    ['NOAA SWPC: 27-day outlook', 'https://www.swpc.noaa.gov/products/27-day-outlook-107-cm-radio-flux-and-geomagnetic-indices'],
+    ['NOAA SWPC: aurora', 'https://www.swpc.noaa.gov/phenomena/aurora'],
+  ],
+  related: ['best-time-to-see-the-northern-lights', 'glass-igloos-northern-lights', 'aurora-webcams'],
+};
