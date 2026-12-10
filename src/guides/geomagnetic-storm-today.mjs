@@ -73,7 +73,7 @@ ${STORM_DAYS.map((s) => `<tr><td><b>${s.g}</b> ${s.name}</td><td class="num">${s
     ['NOAA Space Weather Scales', 'https://www.swpc.noaa.gov/noaa-scales-explanation'],
     ['NOAA SWPC: geomagnetic storms', 'https://www.swpc.noaa.gov/phenomena/geomagnetic-storms'],
     ['NOAA SWPC: coronal mass ejections', 'https://www.swpc.noaa.gov/phenomena/coronal-mass-ejections'],
-    ['NASA: Sun reaches maximum phase in 11-year solar cycle (Oct 2024)', 'https://www.nasa.gov/news-release/nasa-noaa-sun-reaches-maximum-phase-in-11-year-solar-cycle/'],
+    ['NASA: Sun reaches maximum phase in 11-year solar cycle (Oct 2024)', 'https://science.nasa.gov/science-research/heliophysics/nasa-noaa-sun-reaches-maximum-phase-in-11-year-solar-cycle/'],
     ['NOAA SWPC: real-time solar wind', 'https://www.swpc.noaa.gov/products/real-time-solar-wind'],
   ],
   related: ['northern-lights-tonight-uk', 'southern-lights-aurora-australis'],
