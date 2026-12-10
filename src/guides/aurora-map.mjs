@@ -8,6 +8,7 @@ const HOUR = 3600e3;
 
 export default {
   slug: 'aurora-map',
+  kind: 'live',
   published: '2026-12-10',
   nav: 'Live aurora map',
   dek: 'The northern and southern auroral ovals from NOAA’s latest model, with tonight’s verdicts for 164 places.',

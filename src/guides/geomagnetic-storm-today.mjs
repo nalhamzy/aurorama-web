@@ -8,6 +8,7 @@ const NAMES = ['no storm', 'G1 (minor)', 'G2 (moderate)', 'G3 (strong)', 'G4 (se
 
 export default {
   slug: 'geomagnetic-storm-today',
+  kind: 'live',
   published: '2026-12-09',
   nav: 'Geomagnetic storm today',
   dek: 'Is there a solar storm right now? The live G-level, Kp, solar wind and what each storm level does.',

@@ -96,19 +96,36 @@ export function guidesIndexPage({ guides, now }) {
   <h1>Aurora guides</h1>
   <p class="lead">Plain answers about the northern and southern lights: where and when to look, what the space-weather numbers mean, and how to photograph it. Every guide carries live data from the same hourly forecast as the city pages.</p>
 </section>
-<section class="wrap section">
-  <ul class="trip-grid">${guides.map((g) => `<li><a class="trip-tile" href="${href(g.path)}"><b>${esc(g.nav)}</b><span class="muted">${esc(g.dek)}</span></a></li>`).join('')}</ul>
-</section>
+${GROUPS.map(([kind, h]) => {
+    const list = guides.filter((g) => guideKind(g) === kind);
+    return list.length ? `<section class="wrap section"><h2>${esc(h)}</h2>
+  <ul class="trip-grid">${list.map((g) => `<li><a class="trip-tile" href="${href(g.path)}"><b>${esc(g.nav)}</b><span class="muted">${esc(g.dek)}</span></a></li>`).join('')}</ul>
+</section>` : '';
+  }).join('')}
 <div class="wrap">${appCard('guides')}</div>`;
   return layout({
     title: 'Aurora Guides: Northern Lights, Southern Lights, Storms',
     description: 'Guides to the northern and southern lights: where to see them tonight, what geomagnetic storms and the Kp index mean, and how to photograph the aurora, with live data updated every hour.',
-    path: '/guides/', built: now, body, jsonld: [breadcrumbs([['Home', '/'], ['Guides', '/guides/']])],
+    path: '/guides/', built: now, body,
+    jsonld: [
+      breadcrumbs([['Home', '/'], ['Guides', '/guides/']]),
+      { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Aurora guides', itemListElement: guides.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(g.path), name: g.nav })) },
+    ],
   });
 }
 
+// Guides index sections. A guide sets `kind` ('where' | 'live' | 'learn'); without it, a guide
+// tied to cities is 'where' and the rest are 'learn'.
+const GROUPS = [['where', 'Where to see it'], ['live', 'Live maps and space weather'], ['learn', 'Understand it and plan a night out']];
+export const guideKind = (g) => g.kind ?? (typeof g.cities === 'function' ? 'where' : 'learn');
+
 /** Guides that a city page should link to. */
-export const guidesFor = (c, guides) => guides.filter((g) => typeof g.cities === 'function' && g.cities(c));
+// Regional guides that match the city first, then the live guides and the how-to guide that help anywhere.
+const EVERYWHERE = new Set(['how-to-see-the-northern-lights']);
+export const guidesFor = (c, guides) => [
+  ...guides.filter((g) => typeof g.cities === 'function' && g.cities(c)),
+  ...guides.filter((g) => typeof g.cities !== 'function' && (guideKind(g) === 'live' || (c.north && EVERYWHERE.has(g.slug)))),
+];
 
 function fmtDate(d) {
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
