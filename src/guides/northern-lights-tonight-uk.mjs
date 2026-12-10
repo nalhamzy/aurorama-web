@@ -40,7 +40,7 @@ export default {
   ],
   sources: [
     ['AuroraWatch UK (Lancaster University)', 'https://aurorawatch.lancs.ac.uk/'],
-    ['Met Office: auroras', 'https://weather.metoffice.gov.uk/learn-about/weather/space-weather/auroras'],
+    ['Met Office: auroras', 'https://weather.metoffice.gov.uk/learn-about/space-weather/auroras'],
     ['British Geological Survey: viewing the aurora', 'https://geomag.bgs.ac.uk/education/viewing_aurora.html'],
     ['NOAA SWPC: planetary K-index forecast', 'https://www.swpc.noaa.gov/products/3-day-forecast'],
     ['DarkSky International: places', 'https://darksky.org/what-we-do/international-dark-sky-places/'],
