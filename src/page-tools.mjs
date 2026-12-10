@@ -177,6 +177,10 @@ export function aboutPage({ now }) {
   <h2>The sum</h2>
   <p>For each hour: aurora chance × clear sky × darkness × moonlight × light pollution (we assume a suburb; city pages also say what a truly dark site would get). The best hour of the night decides the verdict: 45% or more is <b class="go-ink">GO</b>, 15% or more is <b class="maybe-ink">MAYBE</b>, anything less is <b class="no-ink">NO</b>. Without a cloud forecast we never say GO.</p>
   <p>This is the same model the Aurorama app runs, so the app and the site agree.</p>
+  <h2 id="kp-needed">How "Kp needed" is worked out</h2>
+  <p>The aurora forms a ring around each magnetic pole, and the ring grows toward the equator as the Kp index rises. For every city, and for every viewing spot in our guides, we compute the magnetic latitude (modified-apex latitude at 110 km from the IGRF-14 field model, the frame auroral ovals are drawn in), then the Kp at which the edge of the ring comes close enough for a glow low on the horizon: Kp needed = (62.5 − |magnetic latitude|) ÷ 1.8, shown rounded up to the next half. A value of 0 means the place sits under the ring, so even a quiet night can bring aurora. It is a rule of thumb for a dark site with a clear view toward the pole; city lights, cloud and the moon make it harder.</p>
+  <h2>How the guides are written</h2>
+  <p>Each <a href="${href('/guides/')}">guide</a> answers one question and carries live data from the same hourly build. Facts come from the sources listed at the bottom of each guide, mostly NOAA, NASA, national weather services, park services and university observatories, and source links are checked when a guide is published. Kp numbers for places come from the model above, not from rounded rules of thumb. Each guide shows when it was published and last updated.</p>
   <h2>Be realistic</h2>
   <p>Aurora forecasting is hard. A 3-hour Kp forecast can miss a sudden storm, and a cloud forecast can be wrong by an hour. Treat a verdict as good odds, not a promise.</p>
   <h2>Who makes this</h2>
