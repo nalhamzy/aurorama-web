@@ -5,7 +5,7 @@
 :root {
   color-scheme: dark;
   --bg: #070b18; --bg2: #0a1024; --card: #10182f; --card2: #151f3b; --line: #222d52; --line2: #2c3a68;
-  --ink: #e9eeff; --ink2: #a3add2; --ink3: #737ea6;
+  --ink: #e9eeff; --ink2: #a3add2; --ink3: #8a94bc;
   --go: #53f2b4; --go-d: #0f3b2e; --maybe: #ffcf6b; --maybe-d: #3d3016; --no: #8c97c2; --no-d: #1c2340;
   --violet: #b39cff; --pink: #ff8fc7;
   --display: 'Outfit', ui-sans-serif, system-ui, sans-serif;
