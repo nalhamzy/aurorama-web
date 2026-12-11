@@ -53,6 +53,49 @@ export async function loadSpace(now) {
   return { ovation, kp: got.kp, live };
 }
 
+// The Sun itself (for the flare and sunspot guides): GOES X-ray flares (7 days), the current
+// GOES long-channel X-ray flux (1 day, 0.1-0.8 nm), NOAA's latest sunspot-region list and the
+// monthly sunspot number. Every part is optional: a failed feed gives null, never a broken build.
+const SUN_URLS = {
+  flares: 'https://services.swpc.noaa.gov/json/goes/primary/xray-flares-7-day.json',
+  xray: 'https://services.swpc.noaa.gov/json/goes/primary/xrays-1-day.json',
+  regions: 'https://services.swpc.noaa.gov/json/solar_regions.json',
+  cycle: 'https://services.swpc.noaa.gov/json/solar-cycle/observed-solar-cycle-indices.json',
+};
+export const flareClass = (flux) => {
+  if (!(flux > 0)) return null;
+  const bands = [['X', 1e-4], ['M', 1e-5], ['C', 1e-6], ['B', 1e-7], ['A', 1e-8]];
+  const [l, base] = bands.find(([, b]) => flux >= b) ?? ['A', 1e-8];
+  return `${l}${(Math.floor((flux / base) * 10) / 10).toFixed(1)}`;
+};
+export async function loadSun(now) {
+  const got = {};
+  const one = async (k, fn) => { try { got[k] = await fn(); } catch (e) { console.warn(`! sun ${k}: ${e.message}`); got[k] = null; } };
+  await Promise.all([
+    one('flares', async () => JSON.parse(await text(SUN_URLS.flares))
+      .filter((f) => f.max_class && Date.parse(f.max_time) <= now)
+      .map((f) => ({ begin: Date.parse(f.begin_time), max: Date.parse(f.max_time), end: Date.parse(f.end_time) || null, cls: f.max_class, flux: f.max_xrlong }))
+      .sort((a, b) => b.max - a.max)),
+    one('xray', async () => JSON.parse(await text(SUN_URLS.xray))
+      .filter((r) => r.energy === '0.1-0.8nm' && r.flux > 0)
+      .map((r) => [Date.parse(r.time_tag), r.flux])
+      .sort((a, b) => a[0] - b[0])),
+    one('regions', async () => {
+      const all = JSON.parse(await text(SUN_URLS.regions));
+      const day = all.map((r) => r.observed_date).sort().pop();
+      return { day, list: all.filter((r) => r.observed_date === day).map((r) => ({
+        region: r.region, location: r.location, area: r.area, cls: r.spot_class, spots: r.number_spots, mag: r.mag_class,
+        c: r.c_xray_events ?? 0, m: r.m_xray_events ?? 0, x: r.x_xray_events ?? 0,
+      })).sort((a, b) => (b.area ?? 0) - (a.area ?? 0)) };
+    }),
+    one('cycle', async () => JSON.parse(await text(SUN_URLS.cycle))
+      .map((r) => ({ month: r['time-tag'], ssn: r.ssn, smoothed: r.smoothed_ssn > 0 ? r.smoothed_ssn : null, f107: r['f10.7'] }))
+      .slice(-36)),
+  ]);
+  const last = got.xray?.at(-1) ?? null;
+  return { ...got, now: last ? { at: last[0], flux: last[1], cls: flareClass(last[1]) } : null };
+}
+
 // Same reduction as server/worker.mjs compact(): hourly cloud % for the next 48 hours.
 function compact(met, now) {
   const points = [];

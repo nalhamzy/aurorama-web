@@ -2,7 +2,7 @@
 import { mkdirSync, writeFileSync, cpSync, rmSync, existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { loadCities } from './geo.mjs';
-import { loadSpace, loadClouds, nightsFor, ovationRays, ovationSparse } from './data.mjs';
+import { loadSpace, loadSun, loadClouds, nightsFor, ovationRays, ovationSparse } from './data.mjs';
 import { setAssetVersion, abs } from './html.mjs';
 import { cityPage } from './page-city.mjs';
 import { homePage, indexPage } from './page-home.mjs';
@@ -19,6 +19,7 @@ const now = Number(process.env.BUILD_NOW) || Date.now();
 
 const cities = loadCities();
 const space = await loadSpace(now);
+space.sun = await loadSun(now);
 const clouds = await loadClouds(cities, now);
 const results = new Map(cities.map((c) => [c.slug, nightsFor(c, space, clouds.get(c.slug), now)]));
 const rays = ovationRays(space.ovation, true);
