@@ -65,5 +65,5 @@ export default {
     ['British Geological Survey: viewing the aurora', 'https://geomag.bgs.ac.uk/education/viewing_aurora.html'],
     ['NOAA SWPC: 3-day Kp forecast', 'https://www.swpc.noaa.gov/products/3-day-forecast'],
   ],
-  related: ['northern-lights-tonight-uk', 'northern-lights-ireland', 'geomagnetic-storm-today'],
+  related: ['northern-lights-shetland-orkney', 'northern-lights-tonight-uk', 'northern-lights-ireland'],
 };

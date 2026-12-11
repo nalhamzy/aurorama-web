@@ -71,5 +71,5 @@ export default {
     ['NOAA SWPC: aurora', 'https://www.swpc.noaa.gov/phenomena/aurora'],
     ['NOAA SWPC: 3-day Kp forecast', 'https://www.swpc.noaa.gov/products/3-day-forecast'],
   ],
-  related: ['aurora-map', 'geomagnetic-storm-today', 'what-causes-the-northern-lights'],
+  related: ['northern-lights-svalbard', 'aurora-map', 'geomagnetic-storm-today'],
 };
