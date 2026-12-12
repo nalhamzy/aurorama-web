@@ -13,7 +13,7 @@ export function tripsIndexPage({ trips, results, now }) {
 <section class="wrap section page-head">
   <nav class="crumbs small" aria-label="Breadcrumb"><a href="${href('/')}">Home</a> › Trips</nav>
   <h1>Aurora trips: where a quiet night is enough</h1>
-  <p class="lead">Further south you wait for a storm. Under the auroral oval, any clear, dark night in season can show the lights. These guides cover when to go, how to get there, what tours cost and where to sleep, with tonight's live verdict for each place.</p>
+  <p class="lead">Further south you wait for a storm. Under the auroral oval, any clear, dark night in season can show the lights. These guides cover when to go, how to get there, what tours cost and where to sleep, with tonight's live verdict for each place. Choosing between countries first? See <a href="${href('/guides/best-country-to-see-northern-lights/')}">the best country to see the northern lights</a>, compared on odds and darkness.</p>
 </section>
 <section class="wrap section">
   <ul class="trip-grid">${trips.map((g) => {
