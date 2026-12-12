@@ -248,13 +248,13 @@ export function privacyPage({ now }) {
   const body = `
 <section class="wrap section page-head prose">
   <h1>Privacy</h1>
-  <p>This website sets no cookies and runs no analytics or advertising trackers.</p>
+  <p>We use Google Analytics to count visits: which pages are viewed, the rough country and the type of device. We don't run ads or sell data. In the EU, UK and Switzerland it runs without analytics cookies. Elsewhere Google Analytics may set its own cookies. This website sets no other cookies and runs no advertising trackers.</p>
   <p>On <a href="${href('/check/')}">Check my spot</a>, if you choose to share your location, your browser rounds it to 0.1° (about 11 km) and sends only that to our cloud-forecast relay to fetch the forecast. It is not stored or logged.</p>
   <p>Links to tour and hotel sites may carry an affiliate code. Those sites have their own privacy policies.</p>
   <p>The Aurorama app has its own privacy policy, linked from its store listing.</p>
   <p class="small muted">Last updated ${new Date(now).toISOString().slice(0, 10)}.</p>
 </section>`;
-  return layout({ title: 'Privacy · Aurorama', description: 'Aurorama website privacy: no cookies, no trackers.', path: '/privacy/', built: now, body });
+  return layout({ title: 'Privacy · Aurorama', description: 'Aurorama website privacy: Google Analytics counts visits; no ads, no data sold.', path: '/privacy/', built: now, body });
 }
 
 export function notFoundPage({ now }) {

@@ -40,7 +40,7 @@ What the build does:
 | `AFF_GYG` | GetYourGuide partner ID |
 | `AFF_VIATOR` | Viator partner ID (pid/mcid) |
 | `AFF_BOOKING` | Booking.com affiliate ID (Travelpayouts) |
-| `ADSENSE_CLIENT` | Turns on the ad slots. If you set it, update the privacy page first, because it currently says "no cookies". |
+| `ADSENSE_CLIENT` | Turns on the ad slots. If you set it, update the privacy page first, because it currently says "We don't run ads". |
 
 Until an affiliate ID is set, its links are plain links and earn nothing.
 

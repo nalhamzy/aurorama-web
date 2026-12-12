@@ -1,4 +1,5 @@
 // Layout and shared pieces. Plain template strings, no framework.
+import { GA_SNIPPET } from './analytics.mjs';
 import { readFileSync } from 'node:fs';
 import { SITE, APP, ADS } from './config.mjs';
 import { clock } from './geo.mjs';
@@ -30,7 +31,7 @@ export function layout({ title, description, path, body, jsonld = [], built, ogT
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${esc(title)}</title>
+${GA_SNIPPET}<title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${esc(canonical)}">
 ${noindex ? '<meta name="robots" content="noindex">' : ''}
