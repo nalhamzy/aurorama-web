@@ -13,13 +13,17 @@ export function kpPage({ cities, results, space, now }) {
   const body = `
 <section class="wrap section page-head">
   <nav class="crumbs small" aria-label="Breadcrumb"><a href="${href('/')}">Home</a> › Kp needed</nav>
-  <h1>What Kp do I need to see the northern lights?</h1>
-  <p class="lead">The Kp index runs from 0 (quiet) to 9 (extreme storm). The higher it goes, the further the aurora reaches from the poles. Here is the number each of ${cities.length} cities needs, worked out the same way for every one of them.</p>
+  <h1>Kp index: what Kp do I need to see the northern lights?</h1>
+  <p class="lead">The Kp index runs from 0 (quiet) to 9 (extreme storm). The higher it goes, the further the aurora reaches from the poles. Here is the number each of ${cities.length} cities needs, worked out the same way for every one of them. For the days ahead, see the <a href="${href('/guides/kp-index-forecast/')}">Kp index forecast</a>.</p>
 </section>
 <section class="wrap section">
   ${kpChart(space, now)}
 </section>
 <section class="wrap section prose">
+  <h2>What is the Kp index?</h2>
+  <p>The Kp index is a single number for how disturbed Earth’s magnetic field is, worldwide, in each 3-hour slot of the day (00–03 UTC, 03–06 UTC and so on). Julius Bartels introduced it in 1949. Each of 13 magnetic observatories between 44° and 60° geomagnetic latitude scores the swing in its readings from 0 to 9 against a quiet day; Kp is the average of those scores. The official values come from GFZ Potsdam in Germany. NOAA computes a near-real-time estimate from eight of the observatories, which is the number most aurora apps, including ours, show live.</p>
+  <p>Kp is written in thirds: 4−, 4o, 4+ and so on, 28 steps from 0o to 9o. NOAA writes them as decimals, so a forecast of 3.67 means 4− and 4.33 means 4+. <b>Kp 5 or more is a geomagnetic storm</b> on NOAA’s G scale: G1 at Kp 5, G2 at 6, G3 at 7, G4 at 8 and 9−, G5 at 9o. The scale is quasi-logarithmic, so each step up is a bigger disturbance than the last, and the aurora reaches further from the pole: the <a href="${href('/guides/auroral-oval/')}">auroral oval guide</a> shows how far at each Kp.</p>
+  <p class="small muted">Sources: <a href="https://kp.gfz.de/en/about-kp" rel="noopener">GFZ Potsdam: about the Kp index</a> · <a href="https://www.spaceweather.gov/products/planetary-k-index" rel="noopener">NOAA SWPC: planetary K-index</a> · <a href="https://www.ngdc.noaa.gov/stp/GEOMAG/kp_ap.html" rel="noopener">NOAA NCEI: K, Kp and ap indices</a></p>
   <h2>How to read the numbers</h2>
   <p><b>Horizon Kp</b> is where the edge of the auroral oval comes close enough that a dark site sees a glow low toward the pole. Cameras pick it up before eyes do. <b>Overhead Kp</b> is when the oval itself reaches the city and the aurora can climb high in the sky.</p>
   <p>What matters is <b>geomagnetic latitude</b>, distance from the magnetic pole, which sits over northern Canada. That is why Minneapolis (45° N) needs a smaller storm than Paris (49° N). The numbers come from the International Geomagnetic Reference Field (IGRF-14), traced along real field lines up to aurora height, the same model the Aurorama app uses. Real storms are lumpier, so treat them as a guide, not a line on a map.</p>
@@ -39,7 +43,7 @@ ${adSlot('kp-mid')}
 </section>
 <div class="wrap">${appCard('kp-index')}</div>`;
   return layout({
-    title: 'What Kp do I need to see the northern lights? Every city · Aurorama',
+    title: 'Kp Index: What Kp You Need for the Northern Lights, by City',
     description: `The Kp index needed to see the northern lights in ${cities.length} cities, for a glow on the horizon and for aurora overhead, with how often each storm level happens.`,
     path: '/kp-index/', built: now, body, jsonld: [breadcrumbs([['Home', '/'], ['Kp needed', '/kp-index/']])],
   });
