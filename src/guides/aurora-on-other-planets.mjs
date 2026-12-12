@@ -1,0 +1,73 @@
+// Target: "jupiter aurora borealis" (1K–10K), "aurora borealis on other planets" (100–1K), "aurora saturn" (100–1K).
+// Keyword Planner, United States, "discover new keywords" pull by the main session, 2026-12-12.
+// SERP check 2026-12-12 (web search): NASA and ESA mission news (one planet each), Space.com / Live Science articles,
+// Wikipedia. The agency pages are one finding at a time; the articles mostly stop before the 2025 results (Neptune by
+// Webb, the Perseverance aurora from the ground on Mars, Callisto's footprint by Juno, Webb's Uranus map). Ours: one
+// table across eight bodies (what drives each aurora, how it was seen, the landmark result with its year), with every
+// line taken from a NASA, ESA or peer-reviewed source, and the honest answer on whether you could see each one.
+// Every source below was opened on 2026-12-12.
+
+const BODIES = [
+  ['Earth', 'Global field', 'Solar wind particles caught by the magnetic field', 'Your eyes, cameras, satellites', 'Seen for millennia'],
+  ['Jupiter', 'Strong global field', 'Particles from the solar wind and from Io’s volcanoes', 'Hubble (ultraviolet), Juno, XMM-Newton (X-rays), Webb (infrared)', 'Never switches off; hundreds of times more energetic than Earth’s'],
+  ['Saturn', 'Global field', 'Partly the solar wind; some features follow the planet’s rotation and even the moon Mimas', 'Hubble (ultraviolet), Cassini (infrared, visible, ultraviolet)', '2013 joint Hubble–Cassini campaign'],
+  ['Uranus', 'Field tilted about 59° to the spin axis', 'Particles guided by its unusual tilted field', 'Hubble (2011), Webb (2025)', 'Among the first clear images from Earth’s distance, 2011'],
+  ['Neptune', 'Field tilted 47° to the spin axis', 'Particles trapped in its field, hitting the upper atmosphere', 'Webb (infrared)', 'First clear detection, published March 2025'],
+  ['Mars', 'No global field; magnetised patches of crust', 'Solar particles striking the atmosphere; proton aurora is the most common kind', 'MAVEN (ultraviolet), Perseverance rover (visible)', 'First aurora seen from the surface of another planet, March 2024'],
+  ['Ganymede', 'Its own field, the only moon with one', 'Particles in Jupiter’s magnetosphere', 'Hubble (ultraviolet)', 'Its rocking aurora pointed to an underground salt-water ocean, 2015'],
+  ['Comet 67P', 'None', 'Solar wind electrons accelerated near the comet', 'Rosetta (ultraviolet)', 'First ultraviolet aurora found at a comet, 2020'],
+];
+
+export default {
+  slug: 'aurora-on-other-planets',
+  kind: 'learn',
+  published: '2026-12-12',
+  nav: 'Aurora on other planets',
+  dek: 'Jupiter, Saturn, Uranus, Neptune, Mars, Ganymede and a comet: what drives each aurora, how we saw it, and whether you could.',
+  title: 'Aurora on Other Planets: Jupiter, Saturn, Mars and More',
+  description: 'Aurora on other planets: Jupiter’s never-ending lights, Saturn, Uranus, Neptune’s first aurora (2025), Mars seen from the ground, and Ganymede.',
+  h1: 'Aurora on other planets: Jupiter, Saturn, Uranus, Neptune and Mars',
+  lede: 'Earth is not the only world with an aurora. Any body with an atmosphere and a supply of charged particles can glow, and a magnetic field shapes the glow into rings around the poles, as it does at home. Jupiter’s aurora never switches off, Saturn’s follows one of its moons, Neptune’s was first seen clearly in 2025, and in 2024 a rover saw a green aurora from the ground on Mars. Here is each one side by side, from NASA and ESA mission results.',
+  live: (k) => {
+    const rows = BODIES.map(([b, f, d, how, note]) => `<tr><td><b>${k.esc(b)}</b></td><td>${k.esc(f)}</td><td>${k.esc(d)}</td><td>${k.esc(how)}</td><td>${k.esc(note)}</td></tr>`).join('');
+    const kp = (k.space.live?.kpFresh?.(k.now) ? k.space.live.kpNow : null);
+    return `<h2 class="h3">Auroras across the solar system</h2>
+<div class="tablewrap"><table class="kptable"><thead><tr><th>World</th><th>Magnetic field</th><th>What drives the aurora</th><th>How it was seen</th><th>Landmark</th></tr></thead><tbody>${rows}</tbody></table></div>
+<p class="small muted">Each line is sourced in the sections below. ${Number.isFinite(kp) ? `Earth right now: NOAA’s estimated Kp is ${kp.toFixed(1)}; see the <a href="${k.href('/guides/aurora-map/')}">live aurora map</a>.` : `Earth right now: see the <a href="${k.href('/guides/aurora-map/')}">live aurora map</a>.`}</p>`;
+  },
+  sections: (k) => [
+    { h: 'What a planet needs for an aurora', html: `<p>An aurora is light from an upper atmosphere hit by energetic charged particles. NASA describes it at Neptune the same way as at home: particles trapped in a planet’s magnetic field eventually strike the upper atmosphere, whose gases glow. On a planet with a global magnetic field the particles are funnelled toward the magnetic poles, which is why Earth, Jupiter and Saturn have rings of aurora around them. Mars and a comet show that a field is not strictly required: any atmosphere hit by fast particles can glow. On Earth the source is the solar wind; see <a href="${k.href('/guides/what-causes-the-northern-lights/')}">what causes the northern lights</a>.</p>` },
+    { h: 'Jupiter: the aurora that never switches off', id: 'jupiter', html: `<p>ESA’s Hubble team says its auroras are hundreds of times more energetic than auroras on Earth and, unlike ours, never cease. Jupiter’s magnetic field gathers particles not only from the solar wind but also from its moon Io, whose many large volcanoes throw material into space. Webb looked at Jupiter’s aurora in infrared on 25 December 2023 and found it hundreds of times brighter than Earth’s, with the glow of the H₃⁺ ion far more variable than scientists had believed.</p><p>The moons leave marks. Hubble’s ultraviolet images from December 2000 show glowing “footprints” of Io, Europa and Ganymede in the aurora, where each moon is linked to Jupiter by magnetic field lines. In September 2025 NASA reported that Juno, in orbit since 2016, had found the last missing one, Callisto’s, so all four large moons leave a mark. Jupiter also has an X-ray aurora that pulses: XMM-Newton saw it flare every 27 minutes, and in 2021 ESA reported, with Juno measurements from inside the magnetosphere, that the pulses come from fluctuations in Jupiter’s magnetic field, which is filled with sulphur and oxygen ions from Io’s volcanoes.</p><p>Is it an “aurora borealis”? Strictly, borealis means northern and the name belongs to Earth, but Jupiter has a northern and a southern aurora, just as we do.</p>` },
+    { h: 'Saturn: an aurora that follows a moon', id: 'saturn', html: `<p>In April and May 2013 Hubble watched Saturn’s northern aurora in ultraviolet while Cassini, in orbit around Saturn, took close-up views in infrared, visible light and ultraviolet. NASA’s Jet Propulsion Laboratory reported that the aurora brightened and changed with the solar wind, that some bright features went round the pole more slowly than Saturn rotates, and that one patch moved in lockstep with the orbit of the moon Mimas. Data from Cassini’s final orbits, analysed in 2020, showed that the upper atmosphere is hottest near the auroras: auroral electric currents heat it.</p>` },
+    { h: 'Uranus and Neptune: auroras on tilted planets', id: 'ice-giants', html: `<p>Both ice giants have magnetic fields steeply tilted from their spin axes, so their auroras sit in odd places. Hubble took among the first clear images of the aurora on Uranus from Earth’s distance, in November 2011; NASA gives its field a tilt of 59 degrees, which puts the auroral spots far from the planet’s poles. On 19 January 2025 Webb mapped Uranus’s upper atmosphere and found two bright auroral bands near its magnetic poles, shaped by that tilted field (published in 2026).</p><p>Neptune kept its aurora hidden until Webb. Voyager 2 saw hints of auroral activity at its flyby in 1989, and in March 2025 NASA announced that Webb had captured bright auroral activity for the first time, in Nature Astronomy. Because Neptune’s field is tilted by 47 degrees, the aurora appears at mid-latitudes, not around the poles. Webb found the glow of the H₃⁺ ion and an upper atmosphere that has cooled by several hundred degrees since Voyager: in 2023 it was just over half as hot as in 1989.</p>` },
+    { h: 'Mars: a green aurora seen from the ground', id: 'mars', html: `<p>Mars has no global magnetic field, only patches of strongly magnetised crust that act as many small magnetospheres. NASA’s MAVEN orbiter has recorded discrete and diffuse aurora there, and in 2016 it first identified a proton aurora, which NASA calls the most common kind on Mars; it is invisible to the human eye.</p><p>In March 2024 a solar storm reached Mars and NASA’s Perseverance rover recorded the aurora in visible light, the first aurora detected from the surface of another planet. It was green, from oxygen atoms emitting at 557.7 nanometres, the same line as Earth’s green aurora (see <a href="${k.href('/guides/northern-lights-colors/')}">northern lights colours</a>). Could you have seen it? Not that night: the study in Science Advances estimates it was just below what the eye can perceive, dimmed by dust, and says brighter events in clearer air might be visible to future astronauts.</p>` },
+    { h: 'Ganymede and a comet', id: 'ganymede', html: `<p>Ganymede, Jupiter’s largest moon, is the only moon with its own magnetic field, and it has auroral belts of its own. Because Ganymede sits inside Jupiter’s magnetic field, its aurora “rocks” back and forth as Jupiter’s field changes. In 2015 NASA reported that by watching that rocking with Hubble, scientists concluded that a large amount of salt water lies beneath Ganymede’s crust, affecting its magnetic field. In 2020 ESA’s Rosetta team reported the first ultraviolet aurora found at a comet, 67P, caused by solar wind electrons accelerated near it; the glow had been taken for “dayglow” before.</p>` },
+    { h: 'Could you see them yourself?', html: `<p>Mostly no. The outer planets’ auroras have been seen in ultraviolet, infrared and X-rays by spacecraft and space telescopes, not by eye, and Mars’s most common aurora is ultraviolet too. The one visible-light case away from Earth so far, Perseverance’s green aurora, was a little too faint for human eyes. The aurora you can actually stand under is Earth’s: check <a href="${k.href('/')}">tonight’s verdicts</a> or learn <a href="${k.href('/guides/how-to-see-the-northern-lights/')}">how to see the northern lights</a>.</p>` },
+  ],
+  faq: [
+    ['Do other planets have auroras?', 'Yes. Auroras have been observed on Jupiter, Saturn, Uranus, Neptune and Mars, on Jupiter’s moon Ganymede and at comet 67P. Any world with an atmosphere hit by energetic charged particles can glow.'],
+    ['Does Jupiter have an aurora borealis?', 'Jupiter has northern and southern auroras, like Earth; "borealis" strictly names Earth’s northern lights. Jupiter’s are hundreds of times more energetic than Earth’s and never switch off, fed partly by material from the volcanic moon Io.'],
+    ['Does Saturn have auroras?', 'Yes. Hubble and Cassini watched them together in 2013: they respond to the solar wind, some features rotate around the pole more slowly than the planet, and one patch moved in step with the moon Mimas.'],
+    ['Has anyone seen an aurora on Mars?', 'Not with their own eyes. In March 2024 NASA’s Perseverance rover recorded a green aurora from the Martian surface, the first from the ground of another planet, but a study estimates it was just below the brightness the human eye can perceive.'],
+    ['When was Neptune’s aurora discovered?', 'Voyager 2 saw hints in 1989, and NASA announced the first clear detection by the James Webb Space Telescope in March 2025. Its aurora appears at mid-latitudes because Neptune’s magnetic field is tilted 47 degrees.'],
+  ],
+  sources: [
+    ['ESA/Hubble: Hubble captures vivid auroras in Jupiter’s atmosphere (heic1613)', 'https://esahubble.org/news/heic1613/'],
+    ['NASA: Webb reveals new details, mysteries in Jupiter’s aurora', 'https://science.nasa.gov/missions/webb/nasas-webb-reveals-new-details-mysteries-in-jupiters-aurora'],
+    ['NASA: satellite footprints seen in Jupiter aurora (Hubble)', 'https://science.nasa.gov/missions/hubble/satellite-footprints-seen-in-jupiter-aurora/'],
+    ['NASA: Juno detected the final missing auroral signature (Callisto), 2025', 'https://science.nasa.gov/missions/juno/juno-detected-the-final-missing-auroral-signature-from-jupiters-four-largest-moons'],
+    ['ESA: the mystery of what causes Jupiter’s X-ray auroras is solved (2021)', 'https://www.esa.int/About_Us/ESAC/The_mystery_of_what_causes_Jupiter_s_X-ray_auroras_is_solved'],
+    ['NASA JPL: spacecraft get a 360-degree view of Saturn’s auroras (2013)', 'https://www.jpl.nasa.gov/news/nasa-spacecraft-get-a-360-degree-view-of-saturns-auroras/'],
+    ['NASA: data from Cassini may explain Saturn’s atmospheric mystery (2020)', 'https://www.nasa.gov/solar-system/data-from-nasas-cassini-may-explain-saturns-atmospheric-mystery/'],
+    ['NASA: Hubble spots aurorae on the planet Uranus', 'https://science.nasa.gov/asset/hubble/hubble-spots-aurorae-on-the-planet-uranus/'],
+    ['ESA: Webb maps Uranus’s mysterious upper atmosphere', 'https://www.esa.int/Science_Exploration/Space_Science/Webb/Webb_maps_Uranus_s_mysterious_upper_atmosphere'],
+    ['NASA: Webb captures Neptune’s auroras for first time (2025)', 'https://science.nasa.gov/missions/webb/nasas-webb-captures-neptunes-auroras-for-first-time/'],
+    ['NASA: MAVEN illuminates new understanding of auroras at Mars', 'https://science.nasa.gov/missions/maven/nasas-maven-illuminates-new-understanding-of-auroras-at-mars/'],
+    ['NASA: newfound Martian aurora actually the most common (2019)', 'https://www.nasa.gov/news-release/newfound-martian-aurora-actually-the-most-common-sheds-light-on-mars-changing-climate'],
+    ['NASA: first visible-light auroras at Mars (Perseverance, 2025)', 'https://science.nasa.gov/solar-system/planets/mars/nasa-observes-first-visible-light-auroras-at-mars'],
+    ['Knutsen et al., Science Advances 2025: detection of visible-wavelength aurora on Mars', 'https://doi.org/10.1126/sciadv.ads1563'],
+    ['NASA: Hubble observations suggest underground ocean on Ganymede (2015)', 'https://science.nasa.gov/missions/hubble-space-telescope/nasas-hubble-observations-suggest-underground-ocean-on-jupiters-largest-moon'],
+    ['ESA: unique ultraviolet aurora spied at Rosetta’s comet (2020)', 'https://www.esa.int/About_Us/ESAC/Unique_ultraviolet_aurora_spied_at_Rosetta_s_comet'],
+  ],
+  related: ['what-causes-the-northern-lights', 'northern-lights-colors', 'northern-lights-from-space', 'airglow-vs-aurora'],
+};
