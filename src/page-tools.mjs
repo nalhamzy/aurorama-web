@@ -180,7 +180,7 @@ export function appPage({ now }) {
 <section class="wrap section prose">
   <h2>What is an aurora alert?</h2>
   <p>An aurora alert is a notice that the northern (or southern) lights may be visible soon. Most free alert services measure one thing: how disturbed the Earth’s magnetic field is. NOAA’s Space Weather Prediction Center emails geomagnetic storm watches up to three days ahead, warnings minutes to a couple of hours ahead from solar wind measured upstream of Earth, and alerts when the K-index actually reaches a threshold (K4 and up). Magnetometer services such as AuroraWatch UK do the same job for one country.</p>
-  <p>That is useful, but it answers “is there a storm?”, not “can I see it from here tonight?”. A storm alert can arrive in daylight, under solid cloud, or for a Kp too low to reach your latitude. That gap is what our alert is built for.</p>
+  <p>That is useful, but it answers “is there a storm?”, not “can I see it from here tonight?”. A storm alert can arrive in daylight, under solid cloud, or for a Kp too low to reach your latitude. That gap is what our alert is built for. (All the alert types, and the Kp alert to set for each city: <a href="${href('/guides/northern-lights-alerts/')}">aurora alerts explained</a>.)</p>
   <h2>How the Aurorama alert works</h2>
   <ul>
     <li><b>It is about your spot.</b> Our server checks NOAA space weather and the cloud forecast for your spot every 5 minutes and works out the same GO / MAYBE / NO you see in the app: aurora strength toward the pole, cloud, darkness, the moon and your light pollution.</li>

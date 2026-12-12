@@ -101,7 +101,7 @@ ${guides.length ? `<section class="wrap section">
 
 <section class="wrap section split">
   <div><h2>Camera settings for tonight</h2><p class="muted">Phone or camera, faint glow or dancing curtains: get ISO, shutter and focus for your exact kit.</p><a class="btn" href="${href('/camera-settings/')}">Open the camera calculator</a></div>
-  <div><h2>What Kp do I need?</h2><p class="muted">The Kp index each city needs for a glow on the horizon and for aurora overhead, worked out the same way for every place.</p><a class="btn btn-ghost" href="${href('/kp-index/')}">See every city</a></div>
+  <div><h2>What Kp do I need?</h2><p class="muted">The Kp index each city needs for a glow on the horizon and for aurora overhead, worked out the same way for every place.</p><a class="btn btn-ghost" href="${href('/kp-index/')}">See every city</a> <a class="small" href="${href('/guides/northern-lights-alerts/')}">Which aurora alert to set →</a></div>
 </section>`;
 
   return layout({

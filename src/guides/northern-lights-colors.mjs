@@ -45,5 +45,5 @@ export default {
     ['UAF Geophysical Institute: aurora forecast and FAQ', 'https://www.gi.alaska.edu/monitors/aurora-forecast'],
     ['British Geological Survey: viewing the aurora', 'https://geomag.bgs.ac.uk/education/viewing_aurora.html'],
   ],
-  related: ['what-causes-the-northern-lights', 'aurora-map', 'best-time-to-see-the-northern-lights'],
+  related: ['what-causes-the-northern-lights', 'aurora-map', 'best-time-to-see-the-northern-lights', 'aurora-on-other-planets'],
 };
