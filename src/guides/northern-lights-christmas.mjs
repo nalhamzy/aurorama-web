@@ -29,6 +29,16 @@ const fmtH = (h) => {
   const r = Math.round(h * 2) / 2;
   return r === 0 ? '0 h' : `${r % 1 ? `${Math.floor(r) || ''}½` : r} h`;
 };
+// NOAA's 27-day outlook (issued Mondays) for the holiday nights, while it covers them.
+function outlookLine(k, y) {
+  const o = k.space.outlook;
+  const want = [[11, 24, 'Christmas Eve'], [11, 25, 'Christmas Day'], [11, 26, 'Boxing Day'], [11, 31, 'New Year’s Eve']];
+  const hits = o ? want.map(([m, d, n]) => ({ n, x: o.days.find((r) => r.date === Date.UTC(y, m, d)) })).filter((h) => h.x) : [];
+  if (!hits.length) return '<p class="small muted">Further out, NOAA’s 27-day outlook (issued every Monday) gives the largest Kp it expects each day. It does not reach the holidays yet; check back on the <a href="${k.href('/guides/kp-index-forecast/')}">Kp forecast page</a>.</p>';
+  const issued = o.issued ? new Date(o.issued).toUTCString().slice(5, 11) : 'this week';
+  return `<h2 class="h3">NOAA’s 27-day outlook for the holidays</h2><p>NOAA’s outlook issued ${k.esc(issued)} expects a largest Kp of ${hits.map((h) => `<b>${h.x.kp}</b> on ${h.n}`).join(', ')}${hits.some((h) => h.x.kp >= 5) ? '. Kp 5 is a minor (G1) storm: enough for northern Scotland or Minneapolis if it lands in their dark hours and the sky is clear' : ''}. The outlook comes mainly from what the Sun did one 27-day rotation earlier, so treat it as a hint, not a forecast; the 3-day forecast above takes over from about 21 December. All the days: <a href="${k.href('/guides/kp-index-forecast/')}">Kp index forecast</a>.</p>`;
+}
+
 // Moon lit fraction at 22:00 UTC, a fair stand-in for evening in Europe and the afternoon dark in North America.
 const moon = (y, m, d) => Math.round(moonIllumination(Date.UTC(y, m, d, 22)) * 100);
 
@@ -36,6 +46,7 @@ export default {
   slug: 'northern-lights-christmas',
   kind: 'learn',
   published: '2026-12-10',
+  updated: '2026-12-12',
   nav: 'Northern lights at Christmas',
   dek: 'Where to see the aurora over Christmas and New Year: hours of darkness on 25 December, this year’s moon, and tonight’s verdicts.',
   title: 'Northern Lights at Christmas: Where to Go and What to Expect',
@@ -59,7 +70,8 @@ export default {
 <p class="small muted">Computed for each place with the same sun model as our forecasts. Dark hours: the sun more than 12° below the horizon (nautical darkness, when faint aurora becomes visible). The mid-December column is the figure our <a href="${k.href('/guides/best-time-to-see-the-northern-lights/')}">best time guide</a> uses; around the solstice the two barely differ. Moon: share of the disc lit at 22:00 UTC.</p>
 <h2 class="h3">Tonight at each destination</h2>${k.cityBoard(list)}
 <h2 class="h3">Kp index: the last day and the next three</h2>${k.kpChart(k.space, k.now)}
-<p class="small muted">NOAA’s Kp forecast reaches three days ahead, so Christmas Eve appears in this chart from about 21 December. Further out, NOAA’s 27-day outlook gives only a rough guide.</p>`;
+<p class="small muted">NOAA’s Kp forecast reaches three days ahead, so Christmas Eve appears in this chart from about 21 December.</p>
+${outlookLine(k, y)}`;
   },
   sections: (k) => {
     const y = xmasYear(k.now);
@@ -91,6 +103,7 @@ export default {
     ];
   },
   sources: [
+    ['NOAA SWPC: 27-day outlook (issued Mondays)', 'https://www.spaceweather.gov/products/27-day-outlook-107-cm-radio-flux-and-geomagnetic-indices'],
     ['Visit Tromsø: Christmas in Tromsø', 'https://www.visittromso.no/christmas/inspiration'],
     ['Finnish Meteorological Institute: auroras in Finland', 'https://en.ilmatieteenlaitos.fi/auroras-in-finland'],
     ['NOAA SWPC: 27-day outlook', 'https://www.swpc.noaa.gov/products/27-day-outlook-107-cm-radio-flux-and-geomagnetic-indices'],
