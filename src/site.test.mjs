@@ -39,6 +39,16 @@ test('UK cities are in the United Kingdom and keep their URLs', () => {
   assert.equal(loadCities().filter((c) => c.country === 'United States' && !c.region).length, 0);
 });
 
+test('27-day outlook parser reads NOAA\'s table', async () => {
+  const { parseOutlook } = await import('./data.mjs');
+  const rows = Array.from({ length: 27 }, (_, i) => `2026 Dec ${String(7 + (i % 24)).padStart(2, '0')}     135           8          ${i === 18 ? 5 : 3}`);
+  const o = parseOutlook([':Product: 27-day Space Weather Outlook Table 27DO.txt', ':Issued: 2026 Dec 07 0344 UTC', '#  Date       10.7 cm      A Index    Kp Index', ...rows].join('\n'));
+  assert.equal(o.days.length, 27);
+  assert.equal(o.issued, Date.UTC(2026, 11, 7, 3, 44));
+  assert.equal(o.days[18].kp, 5);
+  assert.equal(parseOutlook('nothing here'), null);
+});
+
 test('guides load and meet the title / description limits', async () => {
   const { loadGuides } = await import('./page-guides.mjs');
   const guides = await loadGuides();

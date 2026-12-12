@@ -96,6 +96,25 @@ export async function loadSun(now) {
   return { ...got, now: last ? { at: last[0], flux: last[1], cls: flareClass(last[1]) } : null };
 }
 
+// NOAA SWPC 27-day outlook (issued Mondays): daily 10.7 cm flux, planetary A index and the largest Kp
+// expected each day, based mainly on recurrence from one 27-day solar rotation to the next.
+// Optional: a failed fetch or an unreadable file gives null, never a broken build.
+const OUTLOOK_URL = 'https://services.swpc.noaa.gov/text/27-day-outlook.txt';
+const MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+export function parseOutlook(txt) {
+  const iss = /:Issued:\s+(\d{4}) (\w{3}) (\d{2}) (\d{2})(\d{2}) UTC/.exec(txt);
+  const days = [];
+  for (const line of txt.split('\n')) {
+    const m = /^(\d{4}) (\w{3}) (\d{2})\s+(\d+)\s+(\d+)\s+(\d+)\s*$/.exec(line.trim());
+    if (m && m[2] in MON) days.push({ date: Date.UTC(+m[1], MON[m[2]], +m[3]), flux: +m[4], ap: +m[5], kp: +m[6] });
+  }
+  if (days.length < 20 || days.some((d) => d.kp > 9)) return null;
+  return { issued: iss && iss[2] in MON ? Date.UTC(+iss[1], MON[iss[2]], +iss[3], +iss[4], +iss[5]) : null, days };
+}
+export async function loadOutlook() {
+  try { return parseOutlook(await text(OUTLOOK_URL, { Accept: 'text/plain' })); } catch (e) { console.warn(`! outlook: ${e.message}`); return null; }
+}
+
 // Same reduction as server/worker.mjs compact(): hourly cloud % for the next 48 hours.
 function compact(met, now) {
   const points = [];
