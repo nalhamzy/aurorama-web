@@ -46,6 +46,18 @@ p { margin: 0 0 1em; }
 .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
 .sec-head h2 { margin: 0; }
 
+/* app bar: the first thing on every page */
+.appbar { background: linear-gradient(90deg, var(--go-d), var(--bg2) 55%, #1a1640); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px); }
+.appbar-in { display: flex; align-items: center; gap: 10px; min-height: 44px; padding-top: 6px; padding-bottom: 6px; }
+.appbar-icon { width: 28px; height: 28px; border-radius: 7px; flex: none; }
+.appbar-text { margin: 0; flex: 1 1 auto; min-width: 0; font: 400 .9rem/1.25 var(--text); color: var(--ink2); }
+.appbar-text b { font: 600 .95rem/1.25 var(--display); color: var(--ink); }
+.appbar-stores { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; flex: none; }
+.appbar-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 999px; background: var(--go); color: #04281c; text-decoration: none; font: 600 .85rem/1 var(--display); white-space: nowrap; }
+.appbar-btn:hover { background: #8dffd0; color: #04281c; }
+.appbar-btn svg { width: 15px; height: 15px; }
+@media (max-width: 560px) { .appbar-sub { display: none; } }
+
 /* header */
 .top { position: sticky; top: 0; z-index: 20; background: rgba(7, 11, 24, .78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(44, 58, 104, .5); padding-top: env(safe-area-inset-top, 0px); }
 .top-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; }
@@ -162,6 +174,7 @@ p { margin: 0 0 1em; }
 
 /* home */
 .hero-home h1 { font-size: clamp(2.2rem, 5.2vw, 3.9rem); }
+.hero-app { margin: 20px 0 4px; } .hero-app-line { margin: 0; color: var(--ink2); } .hero-app-line b { color: var(--ink); } .hero-app .stores { margin-top: 10px; }
 .finder { position: relative; margin: 22px 0 18px; max-width: 520px; }
 .finder input { width: 100%; font: 500 1.05rem var(--text); color: var(--ink); background: rgba(16, 24, 47, .85); border: 1px solid var(--line2); border-radius: 14px; padding: 15px 18px; }
 .finder input::placeholder { color: var(--ink3); }

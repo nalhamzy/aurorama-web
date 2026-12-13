@@ -55,3 +55,15 @@ test('guides load and meet the title / description limits', async () => {
   assert.ok(guides.length >= 3);
   for (const g of guides) assert.ok(g.title.length <= 60 && g.description.length <= 155, g.slug);
 });
+
+test('every page opens with one app bar that links only the live stores', async () => {
+  const { layout } = await import('./html.mjs');
+  const { APP } = await import('./config.mjs');
+  const page = layout({ title: 'T', description: 'D', path: '/t/', body: '<p>x</p>' });
+  assert.equal(page.match(/class="appbar"/g).length, 1);
+  assert.ok(page.indexOf('class="appbar"') < page.indexOf('<header class="top">'));
+  const bar = page.slice(page.indexOf('class="appbar"'), page.indexOf('<header class="top">'));
+  assert.equal(bar.includes('apps.apple.com'), APP.iosLive);
+  assert.equal(bar.includes('play.google.com'), APP.androidLive);
+  assert.ok(bar.includes('ct=top-bar'));
+});

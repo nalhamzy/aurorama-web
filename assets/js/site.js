@@ -163,4 +163,12 @@
       run(lat, lon);
     });
   }
+
+  // 5. Store taps from the top app bar go to Google Analytics.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-store]');
+    if (a && typeof window.gtag === 'function') {
+      window.gtag('event', 'store_click', { store: a.getAttribute('data-store'), placement: a.getAttribute('data-placement') || 'top_bar' });
+    }
+  });
 })();

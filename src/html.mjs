@@ -53,6 +53,7 @@ ${ld}${ads}
 </head>
 <body class="${bodyClass}"${built ? ` data-built="${new Date(built).toISOString()}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
+${appBar()}
 <header class="top">
   <div class="wrap top-in">
     <a class="brand" href="${href('/')}" aria-label="Aurorama home"><span class="brand-mark" aria-hidden="true"></span>Aurorama</a>
@@ -94,15 +95,41 @@ ${body}
 </body>
 </html>`;
 }
+const APPLE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>';
+const PLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.6 1.8c-.3.3-.4.7-.4 1.2v18c0 .5.1.9.4 1.2l10-10.2L3.6 1.8zm11.1 11.3 2.8 2.8-11.9 6.8 9.1-9.6zm0-2.2L5.6 1.3l11.9 6.8-2.8 2.8zm5.6 2.8-2.6 1.5-3-3 3-3 2.6 1.5c.8.5.8 1.6 0 3z"/></svg>';
+
+/**
+ * Slim app bar at the very top of every page (owner, 2026-12-13: "link to our app appears on top").
+ * Only stores where the app is LIVE are linked: Play answered 404 for com.idealai.aurorama on 2026-12-13,
+ * so Google Play stays off until APP.androidLive is flipped to true in config.mjs.
+ * Clicks send gtag('event','store_click',{store, placement:'top_bar'}) from assets/js/site.js.
+ */
+export function appBar() {
+  const ios = APP.iosLive
+    ? `<a class="appbar-btn" data-store="ios" data-placement="top_bar" href="${esc(APP.ios('top-bar'))}" rel="noopener">${APPLE_SVG}App Store</a>`
+    : '';
+  const android = APP.androidLive
+    ? `<a class="appbar-btn" data-store="android" data-placement="top_bar" href="${esc(APP.android('top-bar'))}" rel="noopener">${PLAY_SVG}Google Play</a>`
+    : '';
+  if (!ios && !android) return '';
+  return `<div class="appbar" role="complementary" aria-label="Aurorama app">
+  <div class="wrap appbar-in">
+    <img class="appbar-icon" src="${href('/assets/favicon.png')}" width="28" height="28" alt="">
+    <p class="appbar-text"><b>Get the free app</b><span class="appbar-sub"> · a push when it turns GO</span></p>
+    <span class="appbar-stores">${ios}${android}</span>
+  </div>
+</div>`;
+}
+
 export let CSS_V = '1';
 export const setAssetVersion = (v) => { CSS_V = v; };
 
 export function storeButtons(campaign, { compact = false } = {}) {
   const ios = APP.iosLive
-    ? `<a class="store" href="${esc(APP.ios(campaign))}" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg><span><small>Download on the</small>App Store</span></a>`
+    ? `<a class="store" data-store="ios" data-placement="${esc(campaign)}" href="${esc(APP.ios(campaign))}" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.7-1-2.7-4.1zM13.9 5c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg><span><small>Download on the</small>App Store</span></a>`
     : '';
   const android = APP.androidLive
-    ? `<a class="store" href="${esc(APP.android(campaign))}" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.6 1.8c-.3.3-.4.7-.4 1.2v18c0 .5.1.9.4 1.2l10-10.2L3.6 1.8zm11.1 11.3 2.8 2.8-11.9 6.8 9.1-9.6zm0-2.2L5.6 1.3l11.9 6.8-2.8 2.8zm5.6 2.8-2.6 1.5-3-3 3-3 2.6 1.5c.8.5.8 1.6 0 3z"/></svg><span><small>Get it on</small>Google Play</span></a>`
+    ? `<a class="store" data-store="android" data-placement="${esc(campaign)}" href="${esc(APP.android(campaign))}" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.6 1.8c-.3.3-.4.7-.4 1.2v18c0 .5.1.9.4 1.2l10-10.2L3.6 1.8zm11.1 11.3 2.8 2.8-11.9 6.8 9.1-9.6zm0-2.2L5.6 1.3l11.9 6.8-2.8 2.8zm5.6 2.8-2.6 1.5-3-3 3-3 2.6 1.5c.8.5.8 1.6 0 3z"/></svg><span><small>Get it on</small>Google Play</span></a>`
     : `<span class="store store-soon"><span><small>Android</small>Coming soon</span></span>`;
   return `<div class="stores${compact ? ' stores-compact' : ''}">${ios}${android}</div>`;
 }

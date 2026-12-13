@@ -1,4 +1,4 @@
-import { layout, esc, href, VERDICT, polarMap, appCard, adSlot, pct, breadcrumbs } from './html.mjs';
+import { layout, esc, href, VERDICT, polarMap, appCard, adSlot, pct, breadcrumbs, storeButtons } from './html.mjs';
 import { clock, STORM_DAYS } from './geo.mjs';
 import { SITE } from './config.mjs';
 
@@ -42,6 +42,10 @@ export function homePage({ cities, results, space, rays, now, trips, guides = []
       <p class="eyebrow">Updated ${esc(new Date(now).toUTCString().slice(17, 22))} UTC · every hour</p>
       <h1>Will you see the northern lights tonight?</h1>
       <p class="lead">Not a Kp chart. A straight <b class="go-ink">GO</b>, <b class="maybe-ink">MAYBE</b> or <b class="no-ink">NO</b> for ${cities.length} cities, with the best hour, worked out from NOAA's aurora model, the local cloud forecast, darkness and the moon.</p>
+      <div class="hero-app">
+        <p class="hero-app-line"><b>Free app:</b> a push the moment it turns GO where you are.</p>
+        ${storeButtons('home-hero')}
+      </div>
       <form class="finder" role="search" onsubmit="return false">
         <label for="q" class="sr">Find your city</label>
         <input id="q" type="search" placeholder="Find your city: Fairbanks, Tromsø, Minneapolis…" autocomplete="off" spellcheck="false">
