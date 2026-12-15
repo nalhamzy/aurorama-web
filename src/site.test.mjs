@@ -66,4 +66,18 @@ test('every page opens with one app bar that links only the live stores', async 
   assert.equal(bar.includes('apps.apple.com'), APP.iosLive);
   assert.equal(bar.includes('play.google.com'), APP.androidLive);
   assert.ok(bar.includes('ct=top-bar'));
+  if (APP.androidLive) {
+    assert.ok(bar.includes('data-store="android" data-placement="top_bar"'));
+    assert.ok(bar.includes('utm_campaign%3Dtop-bar'));
+  }
+});
+
+test('store buttons (home hero, app card) carry both live stores with their campaign', async () => {
+  const { storeButtons } = await import('./html.mjs');
+  const { APP } = await import('./config.mjs');
+  const html = storeButtons('home-hero');
+  assert.equal(html.includes('ct=home-hero'), APP.iosLive);
+  assert.equal(html.includes('utm_campaign%3Dhome-hero'), APP.androidLive);
+  assert.equal(html.includes('data-store="android" data-placement="home-hero"'), APP.androidLive);
+  assert.equal(html.includes('Coming soon'), !APP.androidLive);
 });

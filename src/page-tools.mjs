@@ -188,14 +188,14 @@ export function appPage({ now }) {
     <li><b>It does not nag.</b> One alert per spot per night, plus one more if a MAYBE becomes a GO. Optional quiet hours.</li>
     <li><b>You can check it.</b> Alert history in the app, and a test-alert button in Settings.</li>
   </ul>
-  <p>Push alerts are part of Aurorama Plus, an optional subscription (monthly or yearly) or a one-time lifetime purchase; the store shows the price in your currency before you pay. The tonight verdict for your spot and the live Kp are free. Aurorama is on iPhone; Android is not out yet.</p>
+  <p>Push alerts are part of Aurorama Plus, an optional subscription (monthly or yearly) or a one-time lifetime purchase; the store shows the price in your currency before you pay. The tonight verdict for your spot and the live Kp are free. Aurorama is on iPhone and Android.</p>
   <h2>Aurora alert sources compared</h2>
   <div class="tablewrap"><table class="kptable"><thead><tr><th>Source</th><th>Where</th><th>What triggers it</th><th>How you get it</th><th>Knows your sky?</th></tr></thead><tbody>
     <tr><td>NOAA SWPC alerts</td><td>Worldwide</td><td>Geomagnetic storm watches, warnings and K-index alerts</td><td>Email subscription</td><td>No</td></tr>
     <tr><td>AuroraWatch UK (Lancaster University)</td><td>UK</td><td>UK magnetometers: green, yellow, amber, red</td><td>X, Facebook, Telegram, free API</td><td>No; alerts can come in daytime</td></tr>
     <tr><td>Finnish Meteorological Institute</td><td>Finland</td><td>Magnetometer stations crossing an aurora threshold</td><td>Web page of the latest observations</td><td>No</td></tr>
     <tr><td>Bureau of Meteorology Space Weather</td><td>Australia</td><td>Aurora Outlook (3–7 days), Watch (up to 48 h), Alert (under way)</td><td>Email mailing list</td><td>No</td></tr>
-    <tr><td>Aurorama app (Plus)</td><td>Anywhere</td><td>A GO (or MAYBE, if you choose) at your own spot</td><td>Push notification on iPhone</td><td>Yes: cloud, darkness, moon</td></tr>
+    <tr><td>Aurorama app (Plus)</td><td>Anywhere</td><td>A GO (or MAYBE, if you choose) at your own spot</td><td>Push notification on iPhone or Android</td><td>Yes: cloud, darkness, moon</td></tr>
   </tbody></table></div>
   <p class="small muted">The official services come straight from the people who measure the field: they are the primary data, and worth following. Aurorama builds on NOAA data and adds your sky, which makes it the more direct answer to “should I go outside?”. It is still a forecast, not a promise.</p>
   <h2>What makes a good northern lights app</h2>
@@ -210,9 +210,9 @@ export function appPage({ now }) {
   </ul>
 </section>`;
   return layout({
-    title: 'Aurora Alert App for iPhone: Aurorama Northern Lights',
+    title: 'Aurora Alert App for iPhone & Android: Aurorama',
     description: 'Aurora alert for your exact spot: Aurorama pushes a notice only when tonight is a GO, checking NOAA data and your clouds every 5 minutes. No ads.',
-    path: '/app/', built: now, body, jsonld: [{ '@context': 'https://schema.org', '@type': 'MobileApplication', name: 'Aurorama: Northern Lights', operatingSystem: 'iOS', applicationCategory: 'WeatherApplication', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }],
+    path: '/app/', built: now, body, jsonld: [{ '@context': 'https://schema.org', '@type': 'MobileApplication', name: 'Aurorama: Northern Lights', operatingSystem: 'iOS, Android', applicationCategory: 'WeatherApplication', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }],
   });
 }
 

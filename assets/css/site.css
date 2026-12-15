@@ -57,6 +57,9 @@ p { margin: 0 0 1em; }
 .appbar-btn:hover { background: #8dffd0; color: #04281c; }
 .appbar-btn svg { width: 15px; height: 15px; }
 @media (max-width: 560px) { .appbar-sub { display: none; } }
+/* two store buttons (App Store + Google Play) must fit beside the text at 375 px */
+@media (max-width: 480px) { .appbar-in { gap: 8px; } .appbar-btn { padding: 7px 9px; gap: 5px; font-size: .78rem; } .appbar-btn svg { width: 13px; height: 13px; } .appbar-text b { font-size: .86rem; } }
+@media (max-width: 380px) { .appbar-icon { display: none; } }
 
 /* header */
 .top { position: sticky; top: 0; z-index: 20; background: rgba(7, 11, 24, .78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(44, 58, 104, .5); padding-top: env(safe-area-inset-top, 0px); }

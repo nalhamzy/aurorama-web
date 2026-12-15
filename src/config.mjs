@@ -14,7 +14,7 @@ export const SITE = {
 export const APP = {
   name: 'Aurorama',
   iosLive: true, // App Store review submitted 2026-12-08; flip to false if a link must not show yet
-  androidLive: false, // not on any Play track yet
+  androidLive: true, // Google Play listing live 2026-12-14 (production)
   ios: (campaign) => `https://apps.apple.com/app/apple-store/id6843760418?ct=${encodeURIComponent(campaign)}&mt=8`,
   android: (campaign) => `https://play.google.com/store/apps/details?id=com.idealai.aurorama&referrer=${encodeURIComponent(`utm_source=aurorama-web&utm_medium=site&utm_campaign=${campaign}`)}`,
   price: 'Free. Alerts with Aurorama Plus',

@@ -100,8 +100,8 @@ const PLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="curren
 
 /**
  * Slim app bar at the very top of every page (owner, 2026-12-13: "link to our app appears on top").
- * Only stores where the app is LIVE are linked: Play answered 404 for com.idealai.aurorama on 2026-12-13,
- * so Google Play stays off until APP.androidLive is flipped to true in config.mjs.
+ * Only stores where the app is LIVE are linked (APP.iosLive / APP.androidLive in config.mjs). Google Play went
+ * live on 2026-12-14, so both stores show from 2026-12-15.
  * Clicks send gtag('event','store_click',{store, placement:'top_bar'}) from assets/js/site.js.
  */
 export function appBar() {
