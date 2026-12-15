@@ -70,5 +70,5 @@ export default {
     ['Québec maritime: northern lights over eastern Québec', 'https://quebecmaritime.ca/en/blog/northern-lights-when-the-sky-dances-over-eastern-quebec'],
     ['Space Weather Canada: geomagnetic forecast by zone', 'https://www.spaceweather.gc.ca/forecast-prevision/short-court/zone-en.php'],
   ],
-  related: ['northern-lights-canada', 'carrington-event', 'northern-lights-new-york'],
+  related: ['northern-lights-canada', 'northern-lights-ontario', 'northern-lights-new-york'],
 };

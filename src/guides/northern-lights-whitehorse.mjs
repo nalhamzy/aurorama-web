@@ -71,5 +71,5 @@ export default {
     ['511 Yukon: road conditions', 'https://511yukon.ca/'],
     ['Space Weather Canada: zonal review and forecast', 'https://spaceweather.gc.ca/forecast-prevision/short-court/zone-en.php'],
   ],
-  related: ['northern-lights-canada', 'northern-lights-alaska', 'auroral-oval'],
+  related: ['northern-lights-canada', 'northern-lights-bc', 'northern-lights-alaska'],
 };

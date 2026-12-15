@@ -65,5 +65,5 @@ export default {
     ['MSU Extension: the Headlands, International Dark Sky Park', 'https://www.canr.msu.edu/news/the_headlands_international_dark_sky_park'],
     ['NASA Earth Observatory: historic geomagnetic storm, May 2024', 'https://earthobservatory.nasa.gov/images/152815/historic-geomagnetic-storm-dazzles'],
   ],
-  related: ['northern-lights-ohio', 'geomagnetic-storm-today', 'aurora-map'],
+  related: ['northern-lights-ohio', 'northern-lights-ontario', 'geomagnetic-storm-today'],
 };

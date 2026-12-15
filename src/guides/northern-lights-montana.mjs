@@ -68,5 +68,5 @@ export default {
     ['Montana FWP: Medicine Rocks State Park', 'https://fwp.mt.gov/stateparks/medicine-rocks/'],
     ['Visit Montana: Montana’s night sky', 'https://www.visitmt.com/things-to-do/montanas-night-sky'],
   ],
-  related: ['northern-lights-washington', 'northern-lights-minnesota', 'geomagnetic-storm-today'],
+  related: ['northern-lights-washington', 'northern-lights-alberta', 'northern-lights-minnesota'],
 };

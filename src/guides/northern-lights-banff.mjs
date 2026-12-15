@@ -70,5 +70,5 @@ export default {
     ['NOAA SWPC: aurora', 'https://www.spaceweather.gov/phenomena/aurora'],
     ['NOAA SWPC: space weather scales', 'https://www.spaceweather.gov/noaa-scales-explanation'],
   ],
-  related: ['northern-lights-canada', 'northern-lights-montana', 'aurora-map'],
+  related: ['northern-lights-alberta', 'northern-lights-canada', 'northern-lights-montana'],
 };

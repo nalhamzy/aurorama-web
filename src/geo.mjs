@@ -75,7 +75,7 @@ export function loadCities() {
 export const kpNeededFor = (absMagLat) => (62.5 - absMagLat) / 1.8;
 
 // Hours a day with the sun more than 12 degrees down, on the 15th of each month (2027, any year will do).
-function darkHoursByMonth(c) {
+export function darkHoursByMonth(c) {
   const out = [];
   for (let m = 0; m < 12; m++) {
     const day = Date.UTC(2027, m, 15) - Math.round(c.lon / 15) * HOUR; // local midnight, roughly

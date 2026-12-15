@@ -75,5 +75,5 @@ export default {
     ['Washington State Parks: Mount Spokane State Park', 'https://parks.wa.gov/find-parks/state-parks/mount-spokane-state-park'],
     ['NASA Earth Observatory: historic geomagnetic storm, May 2024', 'https://science.nasa.gov/earth/earth-observatory/historic-geomagnetic-storm-dazzles-152815'],
   ],
-  related: ['northern-lights-alaska', 'northern-lights-canada', 'geomagnetic-storm-today'],
+  related: ['northern-lights-bc', 'northern-lights-alaska', 'northern-lights-canada'],
 };
