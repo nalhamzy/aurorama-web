@@ -10,6 +10,7 @@ import { kpPage, cameraPage, checkPage, appPage, aboutPage, privacyPage, notFoun
 import { tripsIndexPage, tripPage, TRIP_CONTENT } from './page-trips.mjs';
 import { TRIPS } from './trips.mjs';
 import { loadGuides, guidePage, guidesIndexPage, guidesFor } from './page-guides.mjs';
+import { EDITED, checkLastmods, guideLastmod, isLiveGuide, newest } from './lastmod.mjs';
 import { INDEXNOW_KEY } from './config.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -33,8 +34,9 @@ cpSync(new URL('src/model.mjs', root), new URL('assets/js/model.js', out));
 const v = createHash('sha1').update(readFileSync(new URL('assets/css/site.css', root))).update(readFileSync(new URL('assets/js/site.js', root))).digest('hex').slice(0, 8);
 setAssetVersion(v);
 
+const day = new Date(now).toISOString().slice(0, 10);
 const urls = [];
-const write = (path, html, { sitemap = true, priority = 0.5, freq = 'hourly', lastmod = null } = {}) => {
+const write = (path, html, { sitemap = true, priority = 0.5, freq = 'hourly', lastmod = EDITED[path] ?? day } = {}) => {
   const file = path.endsWith('/') ? `${path}index.html` : path;
   const dest = new URL(`.${file}`, out);
   mkdirSync(new URL('./', dest), { recursive: true });
@@ -58,10 +60,10 @@ write('/about/', aboutPage({ now }), { priority: 0.3, freq: 'monthly' });
 write('/privacy/', privacyPage({ now }), { priority: 0.1, freq: 'yearly' });
 write('/404.html', notFoundPage({ now }), { sitemap: false });
 write('/trips/', tripsIndexPage({ trips, results, now }), { priority: 0.8, freq: 'weekly' });
-for (const g of trips) write(`/trips/${g.slug}/`, tripPage({ g, cities, results, now, guides }), { priority: 0.8, freq: 'daily' });
+for (const g of trips) write(`/trips/${g.slug}/`, tripPage({ g, cities, results, now, guides }), { priority: 0.8, freq: 'daily', lastmod: EDITED['/trips/*/'] });
 const ctx = { cities, results, space, rays, raysSouth, now };
-write('/guides/', guidesIndexPage({ guides, now }), { priority: 0.8, freq: 'daily' });
-for (const g of guides) write(g.path, guidePage({ g, guides, ctx }), { priority: 0.8, freq: g.live ? 'hourly' : 'weekly', lastmod: g.live ? null : `${g.updated}T08:00:00.000Z` });
+write('/guides/', guidesIndexPage({ guides, now }), { priority: 0.8, freq: 'daily', lastmod: newest(guides) });
+for (const g of guides) write(g.path, guidePage({ g, guides, ctx }), { priority: 0.8, freq: isLiveGuide(g) ? 'hourly' : 'weekly', lastmod: guideLastmod(g, day) });
 
 // Data for the in-browser spot check and for anyone curious.
 const kpSlots = (space.kp?.slots ?? []).map((s) => [s.time, s.kp, s.predicted ? 1 : 0]);
@@ -76,8 +78,8 @@ writeFileSync(new URL('data/tonight.json', out), JSON.stringify({
   cities: cities.map((c) => { const t = results.get(c.slug).tonight; return { slug: c.slug, name: c.place, verdict: t.verdict, chance: t.best ? Math.round(t.best.chance * 100) : 0, best: t.best?.start ?? null }; }),
 }));
 
-const day = new Date(now).toISOString();
-writeFileSync(new URL('sitemap.xml', out), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${u.loc}</loc><lastmod>${u.lastmod ?? day}</lastmod><changefreq>${u.freq}</changefreq><priority>${u.priority}</priority></url>`).join('\n')}\n</urlset>\n`);
+checkLastmods(urls, day);
+writeFileSync(new URL('sitemap.xml', out), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${u.loc}</loc><lastmod>${u.lastmod}</lastmod><changefreq>${u.freq}</changefreq><priority>${u.priority}</priority></url>`).join('\n')}\n</urlset>\n`);
 writeFileSync(new URL('robots.txt', out), `User-agent: *\nAllow: /\nSitemap: ${abs('/sitemap.xml')}\n`);
 writeFileSync(new URL('.nojekyll', out), '');
 // IndexNow: Bing, Yandex and others fetch this file to check that pings for this host are ours.

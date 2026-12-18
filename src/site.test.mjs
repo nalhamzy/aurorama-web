@@ -56,6 +56,27 @@ test('guides load and meet the title / description limits', async () => {
   for (const g of guides) assert.ok(g.title.length <= 60 && g.description.length <= 155, g.slug);
 });
 
+test('sitemap dates follow the content, not the build', async () => {
+  const { EDITED, checkLastmods, guideLastmod } = await import('./lastmod.mjs');
+  const { loadGuides } = await import('./page-guides.mjs');
+  const guides = await loadGuides();
+  const get = (s) => guides.find((g) => g.slug === s);
+  assert.equal(guideLastmod(get('carrington-event'), '2030-01-01'), get('carrington-event').updated);
+  assert.equal(guideLastmod(get('northern-lights-tonight-uk'), '2030-01-01'), '2030-01-01');
+  assert.equal(guideLastmod(get('geomagnetic-storm-today'), '2030-01-01'), '2030-01-01');
+  assert.ok(guides.filter((g) => guideLastmod(g, '2030-01-01') === '2030-01-01').length < guides.length / 4);
+  for (const d of Object.values(EDITED)) assert.match(d, /^\d{4}-\d{2}-\d{2}$/);
+  assert.throws(() => checkLastmods([{ loc: 'a', lastmod: '2026-12-18' }, { loc: 'b', lastmod: '2026-12-18' }], '2026-12-18'), /same lastmod/);
+  assert.throws(() => checkLastmods([{ loc: 'a', lastmod: '2026-12-19' }], '2026-12-18'), /future/);
+});
+
+test('the pages the home page always links exist', async () => {
+  const { HOME_CITIES, HOME_GUIDES, pick } = await import('./page-home.mjs');
+  const { loadGuides } = await import('./page-guides.mjs');
+  assert.equal(pick(loadCities(), HOME_CITIES).length, HOME_CITIES.length);
+  assert.equal(pick(await loadGuides(), HOME_GUIDES).length, HOME_GUIDES.length);
+});
+
 test('every page opens with one app bar that links only the live stores', async () => {
   const { layout } = await import('./html.mjs');
   const { APP } = await import('./config.mjs');

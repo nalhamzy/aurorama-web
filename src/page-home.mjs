@@ -4,6 +4,22 @@ import { SITE } from './config.mjs';
 
 const HOUR = 3600e3;
 
+// The pages searched for most (bands in the studio's keyword map), linked from the home page with plain text
+// links that stay put. The board above them changes every hour and the map's dots have no link text, so
+// without this list a crawler has no steady path from home to the strongest pages.
+export const HOME_CITIES = ['fairbanks-alaska', 'anchorage-alaska', 'minneapolis-minnesota', 'chicago-illinois', 'detroit-michigan', 'seattle-washington',
+  'toronto-canada', 'calgary-canada', 'edmonton-canada', 'yellowknife-canada', 'london-uk', 'edinburgh-scotland', 'tromso-norway', 'reykjavik-iceland', 'rovaniemi-finland'];
+export const HOME_GUIDES = ['what-is-the-aurora-borealis', 'northern-lights-tonight-uk', 'geomagnetic-storm-today', 'aurora-map', 'best-time-to-see-the-northern-lights', 'how-to-see-the-northern-lights',
+  'northern-lights-tours', 'what-is-a-cme', 'solar-flare-today', 'southern-lights-aurora-australis', 'northern-lights-alaska', 'northern-lights-canada', 'northern-lights-norway', 'northern-lights-michigan', 'northern-lights-ohio'];
+/** The listed items in the listed order; a slug that no longer exists stops the build. */
+export function pick(list, slugs) {
+  return slugs.map((s) => {
+    const x = list.find((i) => i.slug === s);
+    if (!x) throw new Error(`home page links "${s}", which does not exist`);
+    return x;
+  });
+}
+
 export function kpChart(space, now) {
   const slots = (space.kp?.slots ?? []).filter((s) => s.time + 3 * HOUR > now - 3 * HOUR && s.time < now + 72 * HOUR);
   if (!slots.length) return '';
@@ -32,6 +48,9 @@ export function homePage({ cities, results, space, rays, now, trips, guides = []
     const v = VERDICT[t.verdict];
     return `<li><a href="${href(c.path)}"><span class="pill ${v.cls}">${v.shape} ${v.word}</span><span class="bn"><b>${esc(c.name)}</b><span class="muted small">${esc(c.region ?? c.country)}</span></span><span class="bc">${t.best ? `${pct(t.best.chance)}<small>${esc(clock(t.best.start, c.tz))}</small>` : '–'}</span></a></li>`;
   }).join('');
+  const strong = guides.length ? pick(guides, HOME_GUIDES) : [];
+  const fresh = guides.filter((g) => !strong.includes(g)).slice(0, 3);
+  const chip = (path, text) => `<li><a href="${href(path)}">${esc(text)}</a></li>`;
   const search = JSON.stringify(cities.map((c) => [c.place, c.path, results.get(c.slug)?.tonight.verdict ?? 'no'])).replace(/</g, '\\u003c');
 
   const body = `
@@ -70,6 +89,8 @@ export function homePage({ cities, results, space, rays, now, trips, guides = []
   <div class="sec-head"><h2>Tonight's best odds</h2><a href="${href('/northern-lights/')}">All ${north.length} northern cities →</a></div>
   <ol class="board">${board}</ol>
   ${southGo ? `<p class="small muted">Southern hemisphere: ${southGo} cities on GO or MAYBE tonight. <a href="${href('/southern-lights/')}">Southern lights forecast →</a></p>` : `<p class="small"><a href="${href('/southern-lights/')}">Southern lights (aurora australis) forecast →</a></p>`}
+  <h3>Forecasts by city</h3>
+  <ul class="chips">${pick(cities, HOME_CITIES).map((c) => chip(c.path, c.place)).join('')}</ul>
 </section>
 
 <section class="wrap section">
@@ -100,7 +121,11 @@ ${adSlot('home-mid')}
 
 ${guides.length ? `<section class="wrap section">
   <div class="sec-head"><h2>Aurora guides</h2><a href="${href('/guides/')}">All guides →</a></div>
-  <ul class="trip-grid">${guides.slice(0, 6).map((g) => `<li><a class="trip-tile" href="${href(g.path)}"><b>${esc(g.nav)}</b><span class="muted">${esc(g.dek)}</span></a></li>`).join('')}</ul>
+  <ul class="trip-grid">${strong.slice(0, 6).map((g) => `<li><a class="trip-tile" href="${href(g.path)}"><b>${esc(g.nav)}</b><span class="muted">${esc(g.dek)}</span></a></li>`).join('')}</ul>
+  <h3>More guides</h3>
+  <ul class="chips">${strong.slice(6).map((g) => chip(g.path, g.nav)).join('')}</ul>
+  <h3>Newest</h3>
+  <ul class="chips">${fresh.map((g) => chip(g.path, g.nav)).join('')}</ul>
 </section>` : ''}
 
 <section class="wrap section split">

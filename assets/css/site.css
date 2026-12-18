@@ -170,6 +170,7 @@ p { margin: 0 0 1em; }
 .kpn { color: var(--ink3); font-variant-numeric: tabular-nums; }
 .better { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; max-width: 640px; }
 .better b { flex: 1; }
+.page-home p + h3, .trip-grid + h3, .chips + h3 { margin-top: 24px; }
 .chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .chips a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
 .chips a:hover { border-color: var(--line2); }

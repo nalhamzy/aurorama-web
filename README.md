@@ -15,7 +15,8 @@ python -m http.server 8139 --directory dist
 What the build does:
 - Fetches NOAA SWPC data (Kp, OVATION, solar wind) and MET Norway cloud forecasts.
 - Runs `src/model.mjs`, a copy of the app's `server/model.mjs`. Copy it again whenever the app's model changes.
-- Writes every page.
+- Writes every page, and `sitemap.xml` with honest `<lastmod>` dates (`src/lastmod.mjs`): forecast pages carry the forecast day, guides their `updated` date, static pages the date in `EDITED`. **Change that date when you edit a static or trip page, and set `updated` when you edit a guide.**
+- Links the strongest cities and guides from the home page (`HOME_CITIES`, `HOME_GUIDES` in `src/page-home.mjs`).
 - Fails if any page contains `undefined`, `NaN`, `[object Object]` or `Infinity`.
 
 ## Pages
