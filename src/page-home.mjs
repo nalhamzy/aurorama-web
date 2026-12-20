@@ -48,7 +48,9 @@ export function homePage({ cities, results, space, rays, now, trips, guides = []
     const v = VERDICT[t.verdict];
     return `<li><a href="${href(c.path)}"><span class="pill ${v.cls}">${v.shape} ${v.word}</span><span class="bn"><b>${esc(c.name)}</b><span class="muted small">${esc(c.region ?? c.country)}</span></span><span class="bc">${t.best ? `${pct(t.best.chance)}<small>${esc(clock(t.best.start, c.tz))}</small>` : '–'}</span></a></li>`;
   }).join('');
-  const strong = guides.length ? pick(guides, HOME_GUIDES) : [];
+  // The Christmas guide joins the fixed list from December to the first days of January.
+  const md = new Date(now).toISOString().slice(5, 10);
+  const strong = guides.length ? pick(guides, md >= '12-01' || md <= '01-05' ? ['northern-lights-christmas', ...HOME_GUIDES] : HOME_GUIDES) : [];
   const fresh = guides.filter((g) => !strong.includes(g)).slice(0, 3);
   const chip = (path, text) => `<li><a href="${href(path)}">${esc(text)}</a></li>`;
   const search = JSON.stringify(cities.map((c) => [c.place, c.path, results.get(c.slug)?.tonight.verdict ?? 'no'])).replace(/</g, '\\u003c');

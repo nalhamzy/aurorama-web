@@ -30,6 +30,7 @@ const raysSouth = ovationRays(space.ovation, false);
 if (existsSync(out)) rmSync(out, { recursive: true });
 mkdirSync(out, { recursive: true });
 cpSync(new URL('assets/', root), new URL('assets/', out), { recursive: true });
+cpSync(new URL('assets/favicon.ico', root), new URL('favicon.ico', out)); // browsers and Googlebot ask for this path whatever the page says
 cpSync(new URL('src/model.mjs', root), new URL('assets/js/model.js', out));
 const v = createHash('sha1').update(readFileSync(new URL('assets/css/site.css', root))).update(readFileSync(new URL('assets/js/site.js', root))).digest('hex').slice(0, 8);
 setAssetVersion(v);
@@ -61,7 +62,7 @@ write('/privacy/', privacyPage({ now }), { priority: 0.1, freq: 'yearly' });
 write('/404.html', notFoundPage({ now }), { sitemap: false });
 write('/trips/', tripsIndexPage({ trips, results, now }), { priority: 0.8, freq: 'weekly' });
 for (const g of trips) write(`/trips/${g.slug}/`, tripPage({ g, cities, results, now, guides }), { priority: 0.8, freq: 'daily', lastmod: EDITED['/trips/*/'] });
-const ctx = { cities, results, space, rays, raysSouth, now };
+const ctx = { cities, results, space, rays, raysSouth, now, clouds };
 write('/guides/', guidesIndexPage({ guides, now }), { priority: 0.8, freq: 'daily', lastmod: newest(guides) });
 for (const g of guides) write(g.path, guidePage({ g, guides, ctx }), { priority: 0.8, freq: isLiveGuide(g) ? 'hourly' : 'weekly', lastmod: guideLastmod(g, day) });
 
@@ -92,7 +93,7 @@ for (const u of urls) {
   const path = u.loc.slice(abs('/').length - 1);
   const file = new URL(`.${path.endsWith('/') ? `${path}index.html` : path}`, out);
   const html = readFileSync(file, 'utf8').replace(/<script type="application\/json"[\s\S]*?<\/script>/g, '');
-  const bad = html.match(/undefined|NaN|\[object Object\]|Infinity/);
+  const bad = html.match(/undefined|NaN|\[object Object\]|Infinity|\$\{/);
   if (bad) { console.error(`template hole "${bad[0]}" in ${path}`); process.exit(1); }
 }
 

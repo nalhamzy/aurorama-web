@@ -2,16 +2,17 @@
 // SERP 2026-12-10: news pieces on last year's Christmas Eve storm forecast, holiday listicles, tour-operator pages.
 // None gives the hours of darkness on 25 December or the moon phase for this Christmas. Ours computes both for nine
 // destinations from the same sun and moon model as the forecasts, plus tonight's verdicts and the Kp forecast.
-import { sunAltitude, moonIllumination } from '../model.mjs';
+// 2026-12-20: the holiday week itself. A night-by-night table (largest Kp NOAA expects, moon, where the sky looks
+// clearest) and the cloud forecast for 24 to 26 December at each place, from MET Norway's 9-day forecast; and which
+// cities at home the strongest night would reach.
+import { sunAltitude, moonAltitude, moonIllumination } from '../model.mjs';
+import { tzOffsetMin } from '../geo.mjs';
 
 const HOUR = 3600e3;
 const PLACES = ['tromso-norway', 'alta-norway', 'abisko-sweden', 'ivalo-finland', 'levi-finland', 'rovaniemi-finland', 'reykjavik-iceland', 'fairbanks-alaska', 'yellowknife-canada'];
 
-// The Christmas this page is about: this year's until 26 December, then next year's.
-const xmasYear = (now) => {
-  const d = new Date(now);
-  return d.getUTCMonth() === 11 && d.getUTCDate() > 26 ? d.getUTCFullYear() + 1 : d.getUTCFullYear();
-};
+// The Christmas and New Year's Eve this page is about: this year's, to the last day of December.
+const xmasYear = (now) => new Date(now).getUTCFullYear();
 
 // Hours of sky darker than 12° (nautical darkness, the same test as the city pages) and hours of sun above the
 // horizon on one local day, sampled every 15 minutes.
@@ -34,9 +35,78 @@ function outlookLine(k, y) {
   const o = k.space.outlook;
   const want = [[11, 24, 'Christmas Eve'], [11, 25, 'Christmas Day'], [11, 26, 'Boxing Day'], [11, 31, 'New Year’s Eve']];
   const hits = o ? want.map(([m, d, n]) => ({ n, x: o.days.find((r) => r.date === Date.UTC(y, m, d)) })).filter((h) => h.x) : [];
-  if (!hits.length) return '<p class="small muted">Further out, NOAA’s 27-day outlook (issued every Monday) gives the largest Kp it expects each day. It does not reach the holidays yet; check back on the <a href="${k.href('/guides/kp-index-forecast/')}">Kp forecast page</a>.</p>';
+  if (!hits.length) return `<p class="small muted">Further out, NOAA’s 27-day outlook (issued every Monday) gives the largest Kp it expects each day. It does not reach the holidays yet; check back on the <a href="${k.href('/guides/kp-index-forecast/')}">Kp forecast page</a>.</p>`;
+  const top = hits.reduce((a, b) => (b.x.kp > a.x.kp ? b : a));
+  // Cities away from the oval that the strongest of these nights would reach, neediest first.
+  const reach = top.x.kp >= 5 ? k.cities.filter((c) => c.north && c.kpNeeded > 3 && c.kpNeeded <= top.x.kp).sort((a, b) => b.kpNeeded - a.kpNeeded).slice(0, 10) : [];
+  const home = reach.length ? reach.map((c) => `<a href="${k.href(c.path)}">${k.esc(c.name)}</a>`).join(', ') : '';
   const issued = o.issued ? new Date(o.issued).toUTCString().slice(5, 11) : 'this week';
-  return `<h2 class="h3">NOAA’s 27-day outlook for the holidays</h2><p>NOAA’s outlook issued ${k.esc(issued)} expects a largest Kp of ${hits.map((h) => `<b>${h.x.kp}</b> on ${h.n}`).join(', ')}${hits.some((h) => h.x.kp >= 5) ? '. Kp 5 is a minor (G1) storm: enough for northern Scotland or Minneapolis if it lands in their dark hours and the sky is clear' : ''}. The outlook comes mainly from what the Sun did one 27-day rotation earlier, so treat it as a hint, not a forecast; the 3-day forecast above takes over from about 21 December. All the days: <a href="${k.href('/guides/kp-index-forecast/')}">Kp index forecast</a>.</p>`;
+  return `<h2 class="h3">NOAA’s 27-day outlook for the holidays</h2><p>NOAA’s outlook issued ${k.esc(issued)} expects a largest Kp of ${hits.map((h) => `<b>${h.x.kp}</b> on ${h.n}`).join(', ')}${home ? `. Kp ${top.x.kp} is a ${top.x.kp >= 6 ? 'storm' : 'minor (G1) storm'}. If it comes, and lands in the dark hours under a clear sky, it is enough for the aurora to show low in the north from ${home}` : ''}. The outlook comes mainly from what the Sun did one 27-day rotation earlier, so treat it as a hint, not a forecast; the 3-day forecast above takes over from about 21 December. All the days: <a href="${k.href('/guides/kp-index-forecast/')}">Kp index forecast</a>.</p>`;
+}
+
+const DAY = 24 * HOUR;
+// One night at one place: the dark hours (sun below -12°) between local noon of `date` (UTC midnight stamp) and the
+// next noon, how many of them have the moon down, and the mean cloud cover over them where the forecast reaches.
+function night(k, c, date) {
+  const noon = date + 12 * HOUR - tzOffsetMin(c.tz, date + 12 * HOUR) * 60e3;
+  const series = k.clouds?.get(c.slug)?.long ?? null;
+  let dark = 0, moonless = 0, sum = 0, n = 0;
+  for (let q = 0; q < 48; q++) {
+    const t = noon + (q + 0.5) * HOUR / 2;
+    if (sunAltitude(t, c.lat, c.lon) >= -12) continue;
+    dark += 0.5;
+    if (moonAltitude(t, c.lat, c.lon) < 0) moonless += 0.5;
+    const cloud = t >= k.now ? series?.at(t) : null;
+    if (cloud != null) { sum += cloud; n++; }
+  }
+  // Cloud only when the forecast covers most of the night's dark hours.
+  return { dark, moonless, cloud: n >= dark * 2 * 0.7 ? Math.round(sum / n) : null };
+}
+
+// Largest Kp NOAA expects for the night of `date`: the 3-day forecast while it covers the night, then the 27-day outlook.
+function nightKp(k, date) {
+  const slots = (k.space.kp?.slots ?? []).filter((s) => s.time >= date + 12 * HOUR && s.time < date + 36 * HOUR);
+  if (slots.length >= 8) return { kp: Math.max(...slots.map((s) => s.kp)), from: '3-day' };
+  const o = k.space.outlook?.days.find((d) => d.date === date);
+  return o ? { kp: o.kp, from: '27-day' } : null;
+}
+
+// Night by night from today to 5 January, while the holidays are near.
+function holidayNights(k, list) {
+  const today = Math.floor(k.now / DAY) * DAY;
+  const now = new Date(k.now);
+  const y = now.getUTCFullYear() - (now.getUTCMonth() === 0 ? 1 : 0); // in January these are still last year's holidays
+  const first = Math.max(today, Date.UTC(y, 11, 18)), last = Date.UTC(y + 1, 0, 5);
+  if (today < Date.UTC(y, 11, 14) || first > last) return '';
+  const label = (d) => new Date(d).toUTCString().slice(0, 11).replace(/ 0(\d)/, ' $1');
+  const named = { [Date.UTC(y, 11, 21)]: 'winter solstice', [Date.UTC(y, 11, 24)]: 'Christmas Eve', [Date.UTC(y, 11, 25)]: 'Christmas Day', [Date.UTC(y, 11, 26)]: 'Boxing Day', [Date.UTC(y, 11, 31)]: 'New Year’s Eve' };
+  const tromso = list.find((c) => c.slug === 'tromso-norway');
+  const rows = [], picks = [];
+  for (let d = first; d <= last; d += DAY) {
+    const kp = nightKp(k, d);
+    const clear = list.map((c) => ({ c, x: night(k, c, d) })).filter((r) => r.x.cloud != null).sort((a, b) => a.x.cloud - b.x.cloud).slice(0, 3);
+    const t = night(k, tromso, d);
+    if (d >= Math.max(today, Date.UTC(y, 11, 24))) picks.push({ d, kp, best: clear[0] });
+    rows.push(`<tr><td><b>${label(d).replace(', ', '<br>').replace(/ (\w+)$/, '&nbsp;$1')}</b>${named[d] ? `<br><span class="small muted">${named[d]}</span>` : ''}</td><td class="num">${kp ? `<b>${Math.round(kp.kp)}</b>` : '–'}</td><td>${clear.length ? clear.map((r) => `${k.esc(r.c.name)} <span class="muted small">${r.x.cloud}%</span>`).join('<br>') : '<span class="muted small">too far ahead</span>'}</td><td class="num">${Math.round(moonIllumination(d + 22 * HOUR) * 100)}%<br><span class="small muted">${fmtH(t.moonless)}</span></td></tr>`);
+  }
+  const xmas = [24, 25, 26].map((d) => Date.UTC(y, 11, d)).filter((d) => d >= today);
+  const byPlace = list.map((c) => ({ c, v: xmas.map((d) => night(k, c, d).cloud) }));
+  const cloudTable = xmas.length && byPlace.some((r) => r.v.some((v) => v != null))
+    ? `<h2 class="h3">Cloud forecast for Christmas, by place</h2>
+<div class="tablewrap"><table class="kptable"><thead><tr><th>Place</th>${xmas.map((d) => `<th class="num">${label(d).slice(5)}</th>`).join('')}</tr></thead><tbody>${byPlace.map((r) => `<tr><td><a href="${k.href(r.c.path)}">${k.esc(r.c.name)}</a></td>${r.v.map((v) => `<td class="num">${v == null ? '–' : v <= 45 ? `<b>${v}%</b>` : `${v}%`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+<p class="small muted">Average cloud cover over the dark hours of each night, from MET Norway’s forecast; bold is 45% or less. Further than three days ahead, treat it as a first hint: it can turn round completely. Each place’s page has the hour-by-hour forecast for the next three nights.</p>` : '';
+  const strong = picks.filter((p) => p.kp).sort((a, b) => b.kp.kp - a.kp.kp || a.d - b.d)[0];
+  const clearest = picks.filter((p) => p.best).sort((a, b) => a.best.x.cloud - b.best.x.cloud)[0];
+  const say = (d) => (named[d] ? `${named[d]} (${label(d).slice(5)})` : label(d).slice(5));
+  const lead = [
+    strong ? `From ${today <= Date.UTC(y, 11, 24) ? 'Christmas Eve' : 'now'} to 5 January, the strongest night NOAA expects is <b>${say(strong.d)}</b>, with a largest Kp of ${Math.round(strong.kp.kp)}.` : '',
+    clearest ? `The clearest forecast so far is at <a href="${k.href(clearest.best.c.path)}">${k.esc(clearest.best.c.name)}</a> on <b>${say(clearest.d)}</b>, with ${clearest.best.x.cloud}% cloud.` : '',
+  ].filter(Boolean).join(' ');
+  return `<h2 class="h3">Night by night, ${label(first).slice(5)} to ${label(last).slice(5)}</h2>
+${lead ? `<p>${lead}</p>` : ''}
+<div class="tablewrap"><table class="kptable"><thead><tr><th>Night</th><th class="num">Kp</th><th>Least cloud</th><th class="num">Moon</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>
+<p class="small muted">Kp: the largest NOAA expects that night, from its 3-day forecast while it reaches, then from its 27-day outlook, which is only a hint. Least cloud: the three of our nine places with the lowest cloud cover over their dark hours in MET Norway’s forecast, which runs about nine days. Moon: how much of it is lit, and under that the dark hours in Tromsø when it is below the horizon.</p>
+${cloudTable}`;
 }
 
 // Moon lit fraction at 22:00 UTC, a fair stand-in for evening in Europe and the afternoon dark in North America.
@@ -46,13 +116,13 @@ export default {
   slug: 'northern-lights-christmas',
   kind: 'learn',
   published: '2026-12-10',
-  updated: '2026-12-12',
+  updated: '2026-12-20',
   nav: 'Northern lights at Christmas',
-  dek: 'Where to see the aurora over Christmas and New Year: hours of darkness on 25 December, this year’s moon, and tonight’s verdicts.',
-  title: 'Northern Lights at Christmas: Where to Go and What to Expect',
-  description: 'Northern lights at Christmas: dark hours on 25 December in Tromsø, Lapland, Iceland, Alaska and Canada, this year’s moon, and tonight’s verdicts.',
+  dek: 'Where to see the aurora over Christmas and New Year: the outlook night by night, the cloud forecast for each place, the moon, and tonight’s verdicts.',
+  title: 'Northern Lights at Christmas: Forecast Night by Night',
+  description: 'Northern lights at Christmas and New Year: NOAA’s Kp outlook night by night, the cloud forecast for Tromsø, Lapland, Iceland and Alaska, and the moon.',
   h1: 'Northern lights at Christmas and New Year',
-  lede: 'Christmas is one of the darkest weeks of the year for the northern lights: in Tromsø, Abisko and northern Lapland the sun does not rise at all, and even Reykjavík and Fairbanks get about 15 hours of real darkness. Darkness is only one part of it, though. Cloud, deep cold, holiday opening hours and the moon decide how many of those hours you can use. Below are the dark hours on 25 December for nine destinations, the moon for this Christmas, and tonight’s verdict for each place, updated every hour.',
+  lede: 'Christmas is one of the darkest weeks of the year for the northern lights: in Tromsø, Abisko and northern Lapland the sun does not rise at all, and even Reykjavík and Fairbanks get about 15 hours of real darkness. Darkness is only one part of it, though. Cloud, deep cold, holiday opening hours and the moon decide how many of those hours you can use. Below is the outlook night by night from now to 5 January, with the Kp NOAA expects, the moon and where the sky looks clearest, then the dark hours and tonight’s verdict for nine destinations. It is updated every hour.',
   live: (k) => {
     const y = xmasYear(k.now);
     const list = PLACES.map((s) => k.cities.find((c) => c.slug === s)).filter(Boolean);
@@ -64,7 +134,8 @@ export default {
       const x = dayLight(c, y, 11, 25);
       return `<tr><td><a href="${k.href(c.path)}">${k.esc(c.name)}</a></td><td class="num">${x.sun === 0 ? '<b>none</b> (polar night)' : fmtH(x.sun)}</td><td class="num">${fmtH(x.dark)}</td><td class="num">${fmtH(c.darkByMonth[11])}</td><td class="num">${k.fmtKp(c.kpNeeded)}</td></tr>`;
     }).join('');
-    return `<p class="lead">${tonight} On 25 December ${y} the moon will be ${moon(y, 11, 25)}% lit; on New Year’s Eve, ${moon(y, 11, 31)}%.</p>
+    return `<p class="lead">${tonight} On 25 December ${y} the moon ${k.now > Date.UTC(y, 11, 26) ? 'was' : 'will be'} ${moon(y, 11, 25)}% lit; on New Year’s Eve, ${moon(y, 11, 31)}%.</p>
+${holidayNights(k, list)}
 <h2 class="h3">Daylight and darkness on 25 December ${y}</h2>
 <div class="tablewrap"><table class="kptable"><thead><tr><th>Place</th><th class="num">Sun above horizon</th><th class="num">Dark hours</th><th class="num">Dark hours, mid-Dec</th><th class="num">Kp needed</th></tr></thead><tbody>${rows}</tbody></table></div>
 <p class="small muted">Computed for each place with the same sun model as our forecasts. Dark hours: the sun more than 12° below the horizon (nautical darkness, when faint aurora becomes visible). The mid-December column is the figure our <a href="${k.href('/guides/best-time-to-see-the-northern-lights/')}">best time guide</a> uses; around the solstice the two barely differ. Moon: share of the disc lit at 22:00 UTC.</p>
@@ -106,7 +177,9 @@ ${outlookLine(k, y)}`;
     ['NOAA SWPC: 27-day outlook (issued Mondays)', 'https://www.spaceweather.gov/products/27-day-outlook-107-cm-radio-flux-and-geomagnetic-indices'],
     ['Visit Tromsø: Christmas in Tromsø', 'https://www.visittromso.no/christmas/inspiration'],
     ['Finnish Meteorological Institute: auroras in Finland', 'https://en.ilmatieteenlaitos.fi/auroras-in-finland'],
-    ['NOAA SWPC: 27-day outlook', 'https://www.swpc.noaa.gov/products/27-day-outlook-107-cm-radio-flux-and-geomagnetic-indices'],
+    ['NOAA SWPC: 3-day planetary K-index forecast', 'https://www.swpc.noaa.gov/products/planetary-k-index'],
+    ['MET Norway: Locationforecast (cloud cover)', 'https://docs.api.met.no/doc/locationforecast/HowTO.html'],
+    ['US Naval Observatory: seasons 2026 (solstice 21 December, 20:50 UTC)', 'https://aa.usno.navy.mil/data/Earth_Seasons'],
     ['NOAA SWPC: aurora', 'https://www.swpc.noaa.gov/phenomena/aurora'],
   ],
   related: ['best-time-to-see-the-northern-lights', 'glass-igloos-northern-lights', 'aurora-webcams'],

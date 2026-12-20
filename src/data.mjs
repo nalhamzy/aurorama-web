@@ -115,13 +115,13 @@ export async function loadOutlook() {
   try { return parseOutlook(await text(OUTLOOK_URL, { Accept: 'text/plain' })); } catch (e) { console.warn(`! outlook: ${e.message}`); return null; }
 }
 
-// Same reduction as server/worker.mjs compact(): hourly cloud % for the next 48 hours.
-function compact(met, now) {
+// Same reduction as server/worker.mjs compact(): hourly cloud % for the next 72 hours.
+function compact(met, now, hours = 72) {
   const points = [];
   for (const row of met?.properties?.timeseries ?? []) {
     const c = row?.data?.instant?.details?.cloud_area_fraction;
     const t = Date.parse(row?.time);
-    if (Number.isFinite(t) && typeof c === 'number' && t >= now - HOUR && t <= now + 72 * HOUR) points.push([t / 1000, Math.round(c)]);
+    if (Number.isFinite(t) && typeof c === 'number' && t >= now - HOUR && t <= now + hours * HOUR) points.push([t / 1000, Math.round(c)]);
   }
   return { updated: met?.properties?.meta?.updated_at ?? null, points: points.sort((a, b) => a[0] - b[0]) };
 }
@@ -135,7 +135,11 @@ export async function loadClouds(cities, now) {
       try {
         const lat = Math.round(c.lat * 100) / 100, lon = Math.round(c.lon * 100) / 100; // MET wants at most 4 decimals
         const body = JSON.parse(await text(`${URLS.met}?lat=${lat}&lon=${lon}`));
-        out.set(c.slug, cloudFromRelay(compact(body, now)));
+        const cloud = cloudFromRelay(compact(body, now));
+        // MET Norway's forecast runs about 9 days (6-hourly steps after the first 2 to 3). Verdicts never use the far
+        // part; the holiday guide shows it as plain cloud cover.
+        if (cloud) cloud.long = cloudFromRelay(compact(body, now, 240));
+        out.set(c.slug, cloud);
       } catch (e) { fails++; out.set(c.slug, null); }
       await new Promise((r) => setTimeout(r, 120)); // well under MET's 20 requests a second
     }

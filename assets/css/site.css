@@ -197,7 +197,7 @@ p { margin: 0 0 1em; }
 .polar .grat circle { fill: none; stroke: rgba(163, 173, 210, .1); stroke-dasharray: 2 4; }
 .polar .rim { stroke: var(--line2); stroke-width: 1.2; }
 .polar .rays line { fill: none; }
-.polar .rays-core line { stroke-width: 1 !important; opacity: .5; }
+.polar .rays-core { stroke-width: 1; opacity: .5; }
 .polar .dot { fill: var(--no); stroke: #070b18; stroke-width: 1.2; opacity: .8; }
 .polar .dot.go { fill: var(--go); opacity: 1; } .polar .dot.maybe { fill: var(--maybe); opacity: 1; }
 .polar a:hover .dot { stroke: #fff; }
